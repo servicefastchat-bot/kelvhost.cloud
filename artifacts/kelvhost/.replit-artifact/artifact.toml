@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Kelvhost"
+description = "Une plateforme française de recherche et d'enregistrement de noms de domaine avec panier, checkout Whop hébergé et espace client pour gérer les domaines et les DNS."
+version = "1.0.0"
+id = "artifacts/kelvhost"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25774
+
+[services.development]
+run = "pnpm --filter @workspace/kelvhost run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/kelvhost", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/kelvhost/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25774"
+BASE_PATH = "/"

@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: domains
+    description: Domain search and management
+  - name: checkout
+    description: Hosted Whop checkout
 paths:
   /healthz:
     get:
@@ -24,6 +28,171 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /domains/search:
+    get:
+      operationId: searchDomains
+      tags: [domains]
+      summary: Search domain availability
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DomainSearchResult"
+  /domains:
+    get:
+      operationId: listDomains
+      tags: [domains]
+      summary: List customer domains
+      responses:
+        "200":
+          description: Customer domains
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CustomerDomain"
+  /domains/{domainId}/whois:
+    patch:
+      operationId: updateDomainWhois
+      tags: [domains]
+      summary: Toggle WHOIS privacy
+      parameters:
+        - name: domainId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WhoisUpdate"
+      responses:
+        "200":
+          description: Updated domain
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDomain"
+        "404":
+          description: Domain not found
+  /domains/{domainId}/dns:
+    get:
+      operationId: listDnsRecords
+      tags: [domains]
+      summary: List DNS records
+      parameters:
+        - name: domainId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: DNS records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DnsRecord"
+    post:
+      operationId: createDnsRecord
+      tags: [domains]
+      summary: Add DNS record
+      parameters:
+        - name: domainId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DnsRecordInput"
+      responses:
+        "201":
+          description: Created DNS record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DnsRecord"
+        "404":
+          description: Domain not found
+  /domains/{domainId}/dns/{recordId}:
+    delete:
+      operationId: deleteDnsRecord
+      tags: [domains]
+      summary: Delete DNS record
+      parameters:
+        - name: domainId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: recordId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted DNS record
+        "404":
+          description: DNS record not found
+  /checkout:
+    post:
+      operationId: createCheckout
+      tags: [checkout]
+      summary: Create a hosted Whop checkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutInput"
+      responses:
+        "201":
+          description: Hosted checkout session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSession"
+        "400":
+          description: Invalid checkout
+  /checkout/{checkoutId}/status:
+    get:
+      operationId: getCheckoutStatus
+      tags: [checkout]
+      summary: Verify checkout status
+      parameters:
+        - name: checkoutId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Checkout status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutStatus"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +202,76 @@ components:
           type: string
       required:
         - status
+    DomainSearchResult:
+      type: object
+      required: [domain, extension, available, price]
+      properties:
+        domain: { type: string }
+        extension: { type: string }
+        available: { type: boolean }
+        price: { type: number }
+    DnsRecord:
+      type: object
+      required: [id, type, name, value, ttl]
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        name: { type: string }
+        value: { type: string }
+        ttl: { type: integer }
+    CustomerDomain:
+      type: object
+      required: [id, domain, status, expiresAt, whoisPrivacy, dnsRecords]
+      properties:
+        id: { type: integer }
+        domain: { type: string }
+        status: { type: string }
+        expiresAt: { type: string, format: date }
+        whoisPrivacy: { type: boolean }
+        dnsRecords:
+          type: array
+          items:
+            $ref: "#/components/schemas/DnsRecord"
+    WhoisUpdate:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+    DnsRecordInput:
+      type: object
+      required: [type, name, value]
+      properties:
+        type:
+          type: string
+          enum: [A, AAAA, CNAME, MX, TXT]
+        name: { type: string, minLength: 1 }
+        value: { type: string, minLength: 1 }
+        ttl: { type: integer, minimum: 60, maximum: 86400, default: 3600 }
+    CheckoutInput:
+      type: object
+      required: [domains]
+      properties:
+        domains:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [domain, years, price]
+            properties:
+              domain: { type: string }
+              years: { type: integer, minimum: 1, maximum: 10 }
+              price: { type: number, minimum: 0 }
+    CheckoutSession:
+      type: object
+      required: [purchaseUrl, checkoutId]
+      properties:
+        purchaseUrl: { type: string, format: uri }
+        checkoutId: { type: string }
+    CheckoutStatus:
+      type: object
+      required: [checkoutId, status, verified]
+      properties:
+        checkoutId: { type: string }
+        status: { type: string }
+        verified: { type: boolean }
 
