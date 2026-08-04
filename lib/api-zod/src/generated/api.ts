@@ -338,3 +338,112 @@ export const CreateTicketMessageResponse = zod.object({
 })
 
 
+/**
+ * @summary List customer invoices
+ */
+export const listInvoicesResponseItemsItemPriceMin = 0;
+
+export const listInvoicesResponseItemsItemQuantityMax = 10;
+
+export const listInvoicesResponseItemsItemYearsMax = 10;
+
+
+
+export const ListInvoicesResponseItem = zod.object({
+  "id": zod.int(),
+  "invoiceNumber": zod.string(),
+  "checkoutId": zod.string(),
+  "customerEmail": zod.email(),
+  "total": zod.number(),
+  "currency": zod.string(),
+  "status": zod.string(),
+  "issuedAt": zod.coerce.date(),
+  "items": zod.array(zod.object({
+  "kind": zod.enum(['domain', 'hosting']),
+  "productId": zod.string(),
+  "name": zod.string(),
+  "price": zod.number().min(listInvoicesResponseItemsItemPriceMin),
+  "quantity": zod.int().min(1).max(listInvoicesResponseItemsItemQuantityMax),
+  "years": zod.int().min(1).max(listInvoicesResponseItemsItemYearsMax).optional()
+}))
+})
+export const ListInvoicesResponse = zod.array(ListInvoicesResponseItem)
+
+
+/**
+ * @summary Download an invoice PDF
+ */
+export const DownloadInvoicePdfParams = zod.object({
+  "invoiceId": zod.coerce.number().int()
+})
+
+export const DownloadInvoicePdfResponse = zod.unknown()
+
+
+/**
+ * @summary Get administrator overview
+ */
+export const GetAdminOverviewResponse = zod.object({
+  "stats": zod.object({
+  "domains": zod.int(),
+  "services": zod.int(),
+  "ticketsOpen": zod.int(),
+  "revenue": zod.number()
+}),
+  "domains": zod.array(zod.object({
+  "id": zod.int(),
+  "userId": zod.string(),
+  "domain": zod.string(),
+  "status": zod.string(),
+  "expiresAt": zod.coerce.date()
+})),
+  "services": zod.array(zod.object({
+  "id": zod.int(),
+  "userId": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "status": zod.string(),
+  "price": zod.number()
+})),
+  "tickets": zod.array(zod.object({
+  "id": zod.int(),
+  "userId": zod.string(),
+  "subject": zod.string(),
+  "status": zod.string(),
+  "priority": zod.string(),
+  "updatedAt": zod.coerce.date()
+})),
+  "invoices": zod.array(zod.object({
+  "id": zod.int(),
+  "userId": zod.string(),
+  "invoiceNumber": zod.string(),
+  "customerEmail": zod.string(),
+  "total": zod.number(),
+  "status": zod.string(),
+  "issuedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Update a ticket as administrator
+ */
+export const UpdateAdminTicketParams = zod.object({
+  "ticketId": zod.coerce.number().int()
+})
+
+export const UpdateAdminTicketBody = zod.object({
+  "status": zod.enum(['Ouvert', 'En cours', 'Résolu'])
+})
+
+export const UpdateAdminTicketResponse = zod.object({
+  "id": zod.int(),
+  "subject": zod.string(),
+  "status": zod.string(),
+  "priority": zod.string(),
+  "serviceId": zod.int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+

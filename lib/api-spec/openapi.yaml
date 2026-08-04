@@ -18,6 +18,10 @@ tags:
     description: VPS and Python hosting catalogue
   - name: tickets
     description: Customer support tickets
+  - name: invoices
+    description: Customer invoices
+  - name: admin
+    description: Administrator dashboard
 paths:
   /healthz:
     get:
@@ -320,6 +324,73 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TicketMessage"
+  /invoices:
+    get:
+      operationId: listInvoices
+      tags: [invoices]
+      summary: List customer invoices
+      responses:
+        "200":
+          description: Customer invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+  /invoices/{invoiceId}.pdf:
+    get:
+      operationId: downloadInvoicePdf
+      tags: [invoices]
+      summary: Download an invoice PDF
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Invoice PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+  /admin/overview:
+    get:
+      operationId: getAdminOverview
+      tags: [admin]
+      summary: Get administrator overview
+      responses:
+        "200":
+          description: Administrator overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOverview"
+  /admin/tickets/{ticketId}:
+    patch:
+      operationId: updateAdminTicket
+      tags: [admin]
+      summary: Update a ticket as administrator
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketStatusUpdate"
+      responses:
+        "200":
+          description: Updated ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
 components:
   schemas:
     HealthStatus:
@@ -491,4 +562,90 @@ components:
         status:
           type: string
           enum: [Ouvert, "En cours", Résolu]
+    Invoice:
+      type: object
+      required: [id, invoiceNumber, checkoutId, customerEmail, total, currency, status, issuedAt, items]
+      properties:
+        id: { type: integer }
+        invoiceNumber: { type: string }
+        checkoutId: { type: string }
+        customerEmail: { type: string, format: email }
+        total: { type: number }
+        currency: { type: string }
+        status: { type: string }
+        issuedAt: { type: string, format: date-time }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CheckoutItem"
+    AdminStats:
+      type: object
+      required: [domains, services, ticketsOpen, revenue]
+      properties:
+        domains: { type: integer }
+        services: { type: integer }
+        ticketsOpen: { type: integer }
+        revenue: { type: number }
+    AdminDomain:
+      type: object
+      required: [id, userId, domain, status, expiresAt]
+      properties:
+        id: { type: integer }
+        userId: { type: string }
+        domain: { type: string }
+        status: { type: string }
+        expiresAt: { type: string, format: date }
+    AdminService:
+      type: object
+      required: [id, userId, name, category, status, price]
+      properties:
+        id: { type: integer }
+        userId: { type: string }
+        name: { type: string }
+        category: { type: string }
+        status: { type: string }
+        price: { type: number }
+    AdminTicket:
+      type: object
+      required: [id, userId, subject, status, priority, updatedAt]
+      properties:
+        id: { type: integer }
+        userId: { type: string }
+        subject: { type: string }
+        status: { type: string }
+        priority: { type: string }
+        updatedAt: { type: string, format: date-time }
+    AdminInvoice:
+      type: object
+      required: [id, userId, invoiceNumber, customerEmail, total, status, issuedAt]
+      properties:
+        id: { type: integer }
+        userId: { type: string }
+        invoiceNumber: { type: string }
+        customerEmail: { type: string }
+        total: { type: number }
+        status: { type: string }
+        issuedAt: { type: string, format: date-time }
+    AdminOverview:
+      type: object
+      required: [stats, domains, services, tickets, invoices]
+      properties:
+        stats:
+          $ref: "#/components/schemas/AdminStats"
+        domains:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminDomain"
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminService"
+        tickets:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminTicket"
+        invoices:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminInvoice"
 

@@ -4,6 +4,8 @@ import domainsRouter from "./domains";
 import checkoutRouter from "./checkout";
 import hostingRouter from "./hosting";
 import ticketsRouter from "./tickets";
+import invoicesRouter from "./invoices";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -12,5 +14,7 @@ router.use(domainsRouter);
 router.use(checkoutRouter);
 router.use(hostingRouter);
 router.use(ticketsRouter);
+router.use(invoicesRouter);
+router.use(adminRouter);
 
 export default router;

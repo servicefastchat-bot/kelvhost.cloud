@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { and, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
-import { db, checkoutSessionsTable, dnsRecordsTable, domainsTable, hostingServicesTable } from "@workspace/db";
+import { db, checkoutSessionsTable, dnsRecordsTable, domainsTable, hostingServicesTable, invoicesTable } from "@workspace/db";
 import {
   CreateCheckoutBody,
   CreateCheckoutResponse,
@@ -11,7 +11,7 @@ import {
 import { getWhopClient } from "../lib/whopClient";
 import { extensionPrices } from "./domains";
 import { hostingProducts } from "./hosting";
-import { getUserId, requireAuth } from "../middlewares/requireAuth";
+import { getUserEmail, getUserId, requireAuth } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
 
@@ -81,6 +81,7 @@ router.post("/checkout", requireAuth, async (req, res): Promise<void> => {
       status: "paid",
     });
     await activateHostingItems(items, getUserId(req));
+    await createInvoiceForCheckout(req, checkoutIdForFreeOrder, items, total);
     res.status(201).json(CreateCheckoutResponse.parse({
       purchaseUrl: `${getOrigin(req)}/checkout/success?checkout_id=${encodeURIComponent(checkoutIdForFreeOrder)}`,
       checkoutId: checkoutIdForFreeOrder,
@@ -128,6 +129,27 @@ router.post("/checkout", requireAuth, async (req, res): Promise<void> => {
   });
   res.status(201).json(CreateCheckoutResponse.parse({ purchaseUrl, checkoutId: checkout.id }));
 });
+
+async function createInvoiceForCheckout(
+  req: Parameters<typeof getUserEmail>["0"],
+  checkoutId: string,
+  items: CheckoutItem[],
+  total: number,
+) {
+  const [existing] = await db.select({ id: invoicesTable.id }).from(invoicesTable).where(eq(invoicesTable.checkoutId, checkoutId));
+  if (existing) return;
+  const email = await getUserEmail(req);
+  await db.insert(invoicesTable).values({
+    userId: getUserId(req),
+    checkoutId,
+    invoiceNumber: `KELV-${new Date().getFullYear()}-${randomUUID().slice(0, 8).toUpperCase()}`,
+    customerEmail: email || "client@kelvhost.local",
+    items,
+    total: total.toFixed(2),
+    currency: "EUR",
+    status: "Payée",
+  });
+}
 
 type CheckoutItem = {
   kind: "domain" | "hosting";
@@ -220,6 +242,7 @@ router.get("/checkout/:checkoutId/status", requireAuth, async (req, res): Promis
       .update(checkoutSessionsTable)
       .set({ status: "paid" })
       .where(eq(checkoutSessionsTable.checkoutId, session.checkoutId));
+    await createInvoiceForCheckout(req, session.checkoutId, purchasedItems, Number(session.total));
   }
 
   const status = paid ? "paid" : session.status;

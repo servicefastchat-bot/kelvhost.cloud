@@ -6,6 +6,12 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './adminDomain';
+export * from './adminInvoice';
+export * from './adminOverview';
+export * from './adminService';
+export * from './adminStats';
+export * from './adminTicket';
 export * from './checkoutInput';
 export * from './checkoutItem';
 export * from './checkoutItemKind';
@@ -20,6 +26,7 @@ export * from './healthStatus';
 export * from './hostingProduct';
 export * from './hostingProductCategory';
 export * from './hostingService';
+export * from './invoice';
 export * from './searchDomainsParams';
 export * from './ticket';
 export * from './ticketDetail';

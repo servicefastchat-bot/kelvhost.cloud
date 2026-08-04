@@ -204,6 +204,69 @@ export interface TicketStatusUpdate {
   status: TicketStatusUpdateStatus;
 }
 
+export interface Invoice {
+  id: number;
+  invoiceNumber: string;
+  checkoutId: string;
+  customerEmail: string;
+  total: number;
+  currency: string;
+  status: string;
+  issuedAt: string;
+  items: CheckoutItem[];
+}
+
+export interface AdminStats {
+  domains: number;
+  services: number;
+  ticketsOpen: number;
+  revenue: number;
+}
+
+export interface AdminDomain {
+  id: number;
+  userId: string;
+  domain: string;
+  status: string;
+  expiresAt: string;
+}
+
+export interface AdminService {
+  id: number;
+  userId: string;
+  name: string;
+  category: string;
+  status: string;
+  price: number;
+}
+
+export interface AdminTicket {
+  id: number;
+  userId: string;
+  subject: string;
+  status: string;
+  priority: string;
+  updatedAt: string;
+}
+
+export interface AdminInvoice {
+  id: number;
+  userId: string;
+  invoiceNumber: string;
+  customerEmail: string;
+  total: number;
+  status: string;
+  issuedAt: string;
+}
+
+export interface AdminOverview {
+  stats: AdminStats;
+  domains: AdminDomain[];
+  services: AdminService[];
+  tickets: AdminTicket[];
+  invoices: AdminInvoice[];
+}
+
 export type SearchDomainsParams = {
 /**
  * @minLength 1
