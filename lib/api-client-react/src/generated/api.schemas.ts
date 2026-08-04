@@ -61,20 +61,35 @@ export interface DnsRecordInput {
   ttl?: number;
 }
 
-export type CheckoutInputDomainsItem = {
-  domain: string;
+export type CheckoutItemKind = typeof CheckoutItemKind[keyof typeof CheckoutItemKind];
+
+
+export const CheckoutItemKind = {
+  domain: 'domain',
+  hosting: 'hosting',
+} as const;
+
+export interface CheckoutItem {
+  kind: CheckoutItemKind;
+  productId: string;
+  name: string;
+  /** @minimum 0 */
+  price: number;
   /**
      * @minimum 1
      * @maximum 10
      */
-  years: number;
-  /** @minimum 0 */
-  price: number;
-};
+  quantity: number;
+  /**
+     * @minimum 1
+     * @maximum 10
+     */
+  years?: number;
+}
 
 export interface CheckoutInput {
   /** @minItems 1 */
-  domains: CheckoutInputDomainsItem[];
+  items: CheckoutItem[];
 }
 
 export interface CheckoutSession {
@@ -86,6 +101,107 @@ export interface CheckoutStatus {
   checkoutId: string;
   status: string;
   verified: boolean;
+}
+
+export type HostingProductCategory = typeof HostingProductCategory[keyof typeof HostingProductCategory];
+
+
+export const HostingProductCategory = {
+  VPS: 'VPS',
+  Python: 'Python',
+} as const;
+
+export interface HostingProduct {
+  id: string;
+  name: string;
+  category: HostingProductCategory;
+  /** @minimum 0 */
+  price: number;
+  currency: string;
+  billing: string;
+  specs: string[];
+  available: boolean;
+}
+
+export interface HostingService {
+  id: number;
+  productId: string;
+  name: string;
+  category: string;
+  status: string;
+  price: number;
+  billing: string;
+  specs: string[];
+  createdAt: string;
+}
+
+export interface Ticket {
+  id: number;
+  subject: string;
+  status: string;
+  priority: string;
+  /** @nullable */
+  serviceId: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TicketMessage {
+  id: number;
+  ticketId: number;
+  author: string;
+  message: string;
+  createdAt: string;
+}
+
+export type TicketDetail = Ticket & {
+  messages: TicketMessage[];
+};
+
+export type TicketInputPriority = typeof TicketInputPriority[keyof typeof TicketInputPriority];
+
+
+export const TicketInputPriority = {
+  Basse: 'Basse',
+  Normale: 'Normale',
+  Haute: 'Haute',
+} as const;
+
+export interface TicketInput {
+  /**
+     * @minLength 3
+     * @maxLength 120
+     */
+  subject: string;
+  /**
+     * @minLength 5
+     * @maxLength 5000
+     */
+  message: string;
+  priority?: TicketInputPriority;
+  /** @nullable */
+  serviceId?: number | null;
+}
+
+export interface TicketMessageInput {
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  message: string;
+}
+
+export type TicketStatusUpdateStatus = typeof TicketStatusUpdateStatus[keyof typeof TicketStatusUpdateStatus];
+
+
+export const TicketStatusUpdateStatus = {
+  Ouvert: 'Ouvert',
+  En_cours: 'En cours',
+  Résolu: 'Résolu',
+} as const;
+
+export interface TicketStatusUpdate {
+  status: TicketStatusUpdateStatus;
 }
 
 export type SearchDomainsParams = {

@@ -14,6 +14,10 @@ tags:
     description: Domain search and management
   - name: checkout
     description: Hosted Whop checkout
+  - name: hosting
+    description: VPS and Python hosting catalogue
+  - name: tickets
+    description: Customer support tickets
 paths:
   /healthz:
     get:
@@ -193,6 +197,129 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CheckoutStatus"
+  /hosting/products:
+    get:
+      operationId: listHostingProducts
+      tags: [hosting]
+      summary: List hosting products
+      responses:
+        "200":
+          description: Hosting products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HostingProduct"
+  /hosting/services:
+    get:
+      operationId: listHostingServices
+      tags: [hosting]
+      summary: List customer hosting services
+      responses:
+        "200":
+          description: Customer services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HostingService"
+  /tickets:
+    get:
+      operationId: listTickets
+      tags: [tickets]
+      summary: List customer support tickets
+      responses:
+        "200":
+          description: Support tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticket"
+    post:
+      operationId: createTicket
+      tags: [tickets]
+      summary: Create a support ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketInput"
+      responses:
+        "201":
+          description: Created ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+  /tickets/{ticketId}:
+    get:
+      operationId: getTicket
+      tags: [tickets]
+      summary: Get a ticket with messages
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Ticket detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketDetail"
+        "404":
+          description: Ticket not found
+    patch:
+      operationId: updateTicketStatus
+      tags: [tickets]
+      summary: Update ticket status
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketStatusUpdate"
+      responses:
+        "200":
+          description: Updated ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+  /tickets/{ticketId}/messages:
+    post:
+      operationId: createTicketMessage
+      tags: [tickets]
+      summary: Reply to a support ticket
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketMessageInput"
+      responses:
+        "201":
+          description: Created message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketMessage"
 components:
   schemas:
     HealthStatus:
@@ -249,18 +376,13 @@ components:
         ttl: { type: integer, minimum: 60, maximum: 86400, default: 3600 }
     CheckoutInput:
       type: object
-      required: [domains]
+      required: [items]
       properties:
-        domains:
+        items:
           type: array
           minItems: 1
           items:
-            type: object
-            required: [domain, years, price]
-            properties:
-              domain: { type: string }
-              years: { type: integer, minimum: 1, maximum: 10 }
-              price: { type: number, minimum: 0 }
+            $ref: "#/components/schemas/CheckoutItem"
     CheckoutSession:
       type: object
       required: [purchaseUrl, checkoutId]
@@ -274,4 +396,99 @@ components:
         checkoutId: { type: string }
         status: { type: string }
         verified: { type: boolean }
+    CheckoutItem:
+      type: object
+      required: [kind, productId, name, price, quantity]
+      properties:
+        kind:
+          type: string
+          enum: [domain, hosting]
+        productId: { type: string }
+        name: { type: string }
+        price: { type: number, minimum: 0 }
+        quantity: { type: integer, minimum: 1, maximum: 10 }
+        years: { type: integer, minimum: 1, maximum: 10 }
+    HostingProduct:
+      type: object
+      required: [id, name, category, price, currency, billing, specs, available]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        category:
+          type: string
+          enum: [VPS, Python]
+        price: { type: number, minimum: 0 }
+        currency: { type: string }
+        billing: { type: string }
+        specs:
+          type: array
+          items: { type: string }
+        available: { type: boolean }
+    HostingService:
+      type: object
+      required: [id, productId, name, category, status, price, billing, specs, createdAt]
+      properties:
+        id: { type: integer }
+        productId: { type: string }
+        name: { type: string }
+        category: { type: string }
+        status: { type: string }
+        price: { type: number }
+        billing: { type: string }
+        specs:
+          type: array
+          items: { type: string }
+        createdAt: { type: string, format: date-time }
+    Ticket:
+      type: object
+      required: [id, subject, status, priority, serviceId, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        subject: { type: string }
+        status: { type: string }
+        priority: { type: string }
+        serviceId: { type: ["integer", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    TicketMessage:
+      type: object
+      required: [id, ticketId, author, message, createdAt]
+      properties:
+        id: { type: integer }
+        ticketId: { type: integer }
+        author: { type: string }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+    TicketDetail:
+      allOf:
+        - $ref: "#/components/schemas/Ticket"
+        - type: object
+          required: [messages]
+          properties:
+            messages:
+              type: array
+              items:
+                $ref: "#/components/schemas/TicketMessage"
+    TicketInput:
+      type: object
+      required: [subject, message]
+      properties:
+        subject: { type: string, minLength: 3, maxLength: 120 }
+        message: { type: string, minLength: 5, maxLength: 5000 }
+        priority:
+          type: string
+          enum: [Basse, Normale, Haute]
+        serviceId: { type: ["integer", "null"] }
+    TicketMessageInput:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 5000 }
+    TicketStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [Ouvert, "En cours", Résolu]
 

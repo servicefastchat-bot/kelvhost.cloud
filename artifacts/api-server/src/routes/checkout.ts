@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
-import { db, checkoutSessionsTable, dnsRecordsTable, domainsTable } from "@workspace/db";
+import { randomUUID } from "node:crypto";
+import { db, checkoutSessionsTable, dnsRecordsTable, domainsTable, hostingServicesTable } from "@workspace/db";
 import {
   CreateCheckoutBody,
   CreateCheckoutResponse,
@@ -8,6 +9,8 @@ import {
   GetCheckoutStatusResponse,
 } from "@workspace/api-zod";
 import { getWhopClient } from "../lib/whopClient";
+import { extensionPrices } from "./domains";
+import { hostingProducts } from "./hosting";
 
 const router: IRouter = Router();
 
@@ -25,12 +28,64 @@ router.post("/checkout", async (req, res): Promise<void> => {
     return;
   }
 
-  const domains = parsed.data.domains.map((item) => ({
-    domain: item.domain.trim().toLowerCase(),
-    years: item.years,
-    price: Number(item.price.toFixed(2)),
-  }));
-  const total = Number(domains.reduce((sum, item) => sum + item.price * item.years, 0).toFixed(2));
+  let items: CheckoutItem[];
+  try {
+    items = parsed.data.items.map((item) => {
+      if (item.kind === "domain") {
+        const name = item.name.trim().toLowerCase();
+        const extension = name.split(".").pop() ?? "";
+        const unitPrice = extensionPrices[extension];
+        if (!unitPrice) {
+          throw new Error(`Extension de domaine non prise en charge : .${extension}`);
+        }
+        return {
+          kind: item.kind,
+          productId: name,
+          name,
+          price: unitPrice,
+          quantity: 1,
+          years: item.years ?? 1,
+        };
+      }
+
+      const product = hostingProducts.find((candidate) => candidate.id === item.productId);
+      if (!product) {
+        throw new Error("Offre d’hébergement introuvable.");
+      }
+      return {
+        kind: item.kind,
+        productId: product.id,
+        name: product.name,
+        price: product.price,
+        quantity: 1,
+      };
+    });
+  } catch (error) {
+    res.status(400).json({ error: error instanceof Error ? error.message : "Article de commande invalide." });
+    return;
+  }
+  const total = Number(items.reduce((sum, item) => sum + item.price * item.quantity * (item.years ?? 1), 0).toFixed(2));
+  if (!Number.isFinite(total) || total < 0) {
+    res.status(400).json({ error: "Montant de commande invalide." });
+    return;
+  }
+
+  const checkoutIdForFreeOrder = `free-${randomUUID()}`;
+  if (total === 0) {
+    await db.insert(checkoutSessionsTable).values({
+      checkoutId: checkoutIdForFreeOrder,
+      domains: items,
+      total: "0",
+      status: "paid",
+    });
+    await activateHostingItems(items);
+    res.status(201).json(CreateCheckoutResponse.parse({
+      purchaseUrl: `${getOrigin(req)}/checkout/success?checkout_id=${encodeURIComponent(checkoutIdForFreeOrder)}`,
+      checkoutId: checkoutIdForFreeOrder,
+    }));
+    return;
+  }
+
   const companyId = process.env.WHOP_COMPANY_ID;
   if (!companyId) {
     res.status(503).json({ error: "Le paiement n'est pas configuré." });
@@ -48,13 +103,13 @@ router.post("/checkout", async (req, res): Promise<void> => {
       initial_price: total,
       currency: "eur",
       title: "Kelvhost — Domaine",
-      description: domains.map((item) => `${item.domain} (${item.years} an${item.years > 1 ? "s" : ""})`).join(", "),
+      description: items.map((item) => `${item.name} × ${item.quantity}`).join(", "),
       unlimited_stock: true,
       force_create_new_plan: true,
-      metadata: { source: "kelvhost", domains: domains.map((item) => item.domain).join(",") },
+      metadata: { source: "kelvhost", products: items.map((item) => item.productId).join(",") },
     },
     redirect_url: `${getOrigin(req)}/checkout/success`,
-    metadata: { source: "kelvhost", domains: JSON.stringify(domains), total: String(total) },
+    metadata: { source: "kelvhost", items: JSON.stringify(items), total: String(total) },
     "Idempotency-Key": `kelvhost-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   });
   const purchaseUrl = checkout.purchase_url;
@@ -65,11 +120,42 @@ router.post("/checkout", async (req, res): Promise<void> => {
 
   await db.insert(checkoutSessionsTable).values({
     checkoutId: checkout.id,
-    domains,
+    domains: items,
     total: String(total),
   });
   res.status(201).json(CreateCheckoutResponse.parse({ purchaseUrl, checkoutId: checkout.id }));
 });
+
+type CheckoutItem = {
+  kind: "domain" | "hosting";
+  productId: string;
+  name: string;
+  price: number;
+  quantity: number;
+  years?: number;
+};
+
+async function activateHostingItems(items: CheckoutItem[]) {
+  for (const item of items) {
+    if (item.kind !== "hosting") continue;
+    const [existing] = await db
+      .select({ id: hostingServicesTable.id })
+      .from(hostingServicesTable)
+      .where(eq(hostingServicesTable.productId, item.productId));
+    if (existing) continue;
+    const product = hostingProducts.find((candidate) => candidate.id === item.productId);
+    if (!product) continue;
+    await db.insert(hostingServicesTable).values({
+      productId: product.id,
+      name: product.name,
+      category: product.category,
+      price: String(product.price),
+      billing: product.billing,
+      specifications: product.specs,
+      status: product.price === 0 ? "Actif" : "Activation en cours",
+    });
+  }
+}
 
 router.get("/checkout/:checkoutId/status", async (req, res): Promise<void> => {
   const params = GetCheckoutStatusParams.safeParse(req.params);
@@ -87,37 +173,44 @@ router.get("/checkout/:checkoutId/status", async (req, res): Promise<void> => {
     return;
   }
 
-  const client = await getWhopClient();
-  const payments = await client.payments.list({
-    company_id: process.env.WHOP_COMPANY_ID,
-    checkout_configuration_ids: [session.checkoutId],
-    first: 10,
-  });
-  const paymentItems = payments.data ?? [];
-  const paid = paymentItems.some((payment) => payment.status === "paid");
+  let paid = session.status === "paid";
+  if (!paid) {
+    const client = await getWhopClient();
+    const payments = await client.payments.list({
+      company_id: process.env.WHOP_COMPANY_ID,
+      checkout_configuration_ids: [session.checkoutId],
+      first: 10,
+    });
+    const paymentItems = payments.data ?? [];
+    paid = paymentItems.some((payment) => payment.status === "paid");
+  }
 
   if (paid && session.status !== "paid") {
-    const purchasedDomains = session.domains as Array<{ domain: string; years: number; price: number }>;
-    for (const item of purchasedDomains) {
-      const [existing] = await db
-        .select({ id: domainsTable.id })
-        .from(domainsTable)
-        .where(eq(domainsTable.domain, item.domain));
-      if (existing) continue;
-      const expires = new Date();
-      expires.setFullYear(expires.getFullYear() + item.years);
-      const expiresAt = expires.toISOString().slice(0, 10);
-      const [domain] = await db
-        .insert(domainsTable)
-        .values({ domain: item.domain, expiresAt, status: "Actif", whoisPrivacy: true })
-        .returning();
-      await db.insert(dnsRecordsTable).values({
-        domainId: domain.id,
-        type: "A",
-        name: "@",
-        value: "185.212.44.10",
-        ttl: 3600,
-      });
+    const purchasedItems = session.domains as CheckoutItem[];
+    for (const item of purchasedItems) {
+      if (item.kind === "domain") {
+        const [existing] = await db
+          .select({ id: domainsTable.id })
+          .from(domainsTable)
+          .where(eq(domainsTable.domain, item.name));
+        if (existing) continue;
+        const expires = new Date();
+        expires.setFullYear(expires.getFullYear() + (item.years ?? 1));
+        const expiresAt = expires.toISOString().slice(0, 10);
+        const [domain] = await db
+          .insert(domainsTable)
+          .values({ domain: item.name, expiresAt, status: "Actif", whoisPrivacy: true })
+          .returning();
+        await db.insert(dnsRecordsTable).values({
+          domainId: domain.id,
+          type: "A",
+          name: "@",
+          value: "185.212.44.10",
+          ttl: 3600,
+        });
+      } else {
+        await activateHostingItems([item]);
+      }
     }
     await db
       .update(checkoutSessionsTable)

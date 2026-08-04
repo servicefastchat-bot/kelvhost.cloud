@@ -5,9 +5,9 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { CheckoutInputDomainsItem } from './checkoutInputDomainsItem';
+import type { CheckoutItem } from './checkoutItem';
 
 export interface CheckoutInput {
   /** @minItems 1 */
-  domains: CheckoutInputDomainsItem[];
+  items: CheckoutItem[];
 }

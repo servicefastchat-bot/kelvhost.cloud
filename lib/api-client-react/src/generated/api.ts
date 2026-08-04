@@ -28,7 +28,15 @@ import type {
   DnsRecordInput,
   DomainSearchResult,
   HealthStatus,
+  HostingProduct,
+  HostingService,
   SearchDomainsParams,
+  Ticket,
+  TicketDetail,
+  TicketInput,
+  TicketMessage,
+  TicketMessageInput,
+  TicketStatusUpdate,
   WhoisUpdate
 } from './api.schemas';
 
@@ -739,4 +747,527 @@ export function useGetCheckoutStatus<TData = Awaited<ReturnType<typeof getChecko
 
 
 
+
+export const getListHostingProductsUrl = () => {
+
+
+
+
+  return `/api/hosting/products`
+}
+
+/**
+ * @summary List hosting products
+ */
+export const listHostingProducts = async ( options?: Parameters<typeof customFetch>[1]): Promise<HostingProduct[]> => {
+
+  return customFetch<HostingProduct[]>(getListHostingProductsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListHostingProductsQueryKey = () => {
+    return [
+    `/api/hosting/products`
+    ] as const;
+    }
+
+
+export const getListHostingProductsQueryOptions = <TData = Awaited<ReturnType<typeof listHostingProducts>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHostingProducts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListHostingProductsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listHostingProducts>>> = ({ signal }) => listHostingProducts({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listHostingProducts>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListHostingProductsQueryResult = NonNullable<Awaited<ReturnType<typeof listHostingProducts>>>
+export type ListHostingProductsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List hosting products
+ */
+
+export function useListHostingProducts<TData = Awaited<ReturnType<typeof listHostingProducts>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHostingProducts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListHostingProductsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListHostingServicesUrl = () => {
+
+
+
+
+  return `/api/hosting/services`
+}
+
+/**
+ * @summary List customer hosting services
+ */
+export const listHostingServices = async ( options?: Parameters<typeof customFetch>[1]): Promise<HostingService[]> => {
+
+  return customFetch<HostingService[]>(getListHostingServicesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListHostingServicesQueryKey = () => {
+    return [
+    `/api/hosting/services`
+    ] as const;
+    }
+
+
+export const getListHostingServicesQueryOptions = <TData = Awaited<ReturnType<typeof listHostingServices>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHostingServices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListHostingServicesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listHostingServices>>> = ({ signal }) => listHostingServices({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listHostingServices>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListHostingServicesQueryResult = NonNullable<Awaited<ReturnType<typeof listHostingServices>>>
+export type ListHostingServicesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List customer hosting services
+ */
+
+export function useListHostingServices<TData = Awaited<ReturnType<typeof listHostingServices>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHostingServices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListHostingServicesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListTicketsUrl = () => {
+
+
+
+
+  return `/api/tickets`
+}
+
+/**
+ * @summary List customer support tickets
+ */
+export const listTickets = async ( options?: Parameters<typeof customFetch>[1]): Promise<Ticket[]> => {
+
+  return customFetch<Ticket[]>(getListTicketsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTicketsQueryKey = () => {
+    return [
+    `/api/tickets`
+    ] as const;
+    }
+
+
+export const getListTicketsQueryOptions = <TData = Awaited<ReturnType<typeof listTickets>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTickets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTicketsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTickets>>> = ({ signal }) => listTickets({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTickets>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListTicketsQueryResult = NonNullable<Awaited<ReturnType<typeof listTickets>>>
+export type ListTicketsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List customer support tickets
+ */
+
+export function useListTickets<TData = Awaited<ReturnType<typeof listTickets>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTickets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListTicketsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateTicketUrl = () => {
+
+
+
+
+  return `/api/tickets`
+}
+
+/**
+ * @summary Create a support ticket
+ */
+export const createTicket = async (ticketInput: TicketInput, options?: Parameters<typeof customFetch>[1]): Promise<Ticket> => {
+
+  return customFetch<Ticket>(getCreateTicketUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(ticketInput)
+  }
+);}
+
+
+
+
+
+export const getCreateTicketMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTicket>>, TError,{data: BodyType<TicketInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTicket>>, TError,{data: BodyType<TicketInput>}, TContext> => {
+
+const mutationKey = ['createTicket'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTicket>>, {data: BodyType<TicketInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createTicket(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateTicketMutationResult = NonNullable<Awaited<ReturnType<typeof createTicket>>>
+    export type CreateTicketMutationBody = BodyType<TicketInput>
+    export type CreateTicketMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create a support ticket
+ */
+export const useCreateTicket = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTicket>>, TError,{data: BodyType<TicketInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createTicket>>,
+        TError,
+        {data: BodyType<TicketInput>},
+        TContext
+      > => {
+      return useMutation(getCreateTicketMutationOptions(options));
+    }
+
+export const getGetTicketUrl = (ticketId: number,) => {
+
+
+
+
+  return `/api/tickets/${ticketId}`
+}
+
+/**
+ * @summary Get a ticket with messages
+ */
+export const getTicket = async (ticketId: number, options?: Parameters<typeof customFetch>[1]): Promise<TicketDetail> => {
+
+  return customFetch<TicketDetail>(getGetTicketUrl(ticketId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTicketQueryKey = (ticketId: number,) => {
+    return [
+    `/api/tickets/${ticketId}`
+    ] as const;
+    }
+
+
+export const getGetTicketQueryOptions = <TData = Awaited<ReturnType<typeof getTicket>>, TError = ErrorType<void>>(ticketId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTicket>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTicketQueryKey(ticketId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTicket>>> = ({ signal }) => getTicket(ticketId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: ticketId !== null && ticketId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTicket>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetTicketQueryResult = NonNullable<Awaited<ReturnType<typeof getTicket>>>
+export type GetTicketQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get a ticket with messages
+ */
+
+export function useGetTicket<TData = Awaited<ReturnType<typeof getTicket>>, TError = ErrorType<void>>(
+ ticketId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTicket>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetTicketQueryOptions(ticketId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateTicketStatusUrl = (ticketId: number,) => {
+
+
+
+
+  return `/api/tickets/${ticketId}`
+}
+
+/**
+ * @summary Update ticket status
+ */
+export const updateTicketStatus = async (ticketId: number,
+    ticketStatusUpdate: TicketStatusUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Ticket> => {
+
+  return customFetch<Ticket>(getUpdateTicketStatusUrl(ticketId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(ticketStatusUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateTicketStatusMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTicketStatus>>, TError,{ticketId: number;data: BodyType<TicketStatusUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateTicketStatus>>, TError,{ticketId: number;data: BodyType<TicketStatusUpdate>}, TContext> => {
+
+const mutationKey = ['updateTicketStatus'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTicketStatus>>, {ticketId: number;data: BodyType<TicketStatusUpdate>}> = (props) => {
+          const {ticketId,data} = props ?? {};
+
+          return  updateTicketStatus(ticketId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateTicketStatusMutationResult = NonNullable<Awaited<ReturnType<typeof updateTicketStatus>>>
+    export type UpdateTicketStatusMutationBody = BodyType<TicketStatusUpdate>
+    export type UpdateTicketStatusMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update ticket status
+ */
+export const useUpdateTicketStatus = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTicketStatus>>, TError,{ticketId: number;data: BodyType<TicketStatusUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateTicketStatus>>,
+        TError,
+        {ticketId: number;data: BodyType<TicketStatusUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateTicketStatusMutationOptions(options));
+    }
+
+export const getCreateTicketMessageUrl = (ticketId: number,) => {
+
+
+
+
+  return `/api/tickets/${ticketId}/messages`
+}
+
+/**
+ * @summary Reply to a support ticket
+ */
+export const createTicketMessage = async (ticketId: number,
+    ticketMessageInput: TicketMessageInput, options?: Parameters<typeof customFetch>[1]): Promise<TicketMessage> => {
+
+  return customFetch<TicketMessage>(getCreateTicketMessageUrl(ticketId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(ticketMessageInput)
+  }
+);}
+
+
+
+
+
+export const getCreateTicketMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTicketMessage>>, TError,{ticketId: number;data: BodyType<TicketMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTicketMessage>>, TError,{ticketId: number;data: BodyType<TicketMessageInput>}, TContext> => {
+
+const mutationKey = ['createTicketMessage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTicketMessage>>, {ticketId: number;data: BodyType<TicketMessageInput>}> = (props) => {
+          const {ticketId,data} = props ?? {};
+
+          return  createTicketMessage(ticketId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateTicketMessageMutationResult = NonNullable<Awaited<ReturnType<typeof createTicketMessage>>>
+    export type CreateTicketMessageMutationBody = BodyType<TicketMessageInput>
+    export type CreateTicketMessageMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Reply to a support ticket
+ */
+export const useCreateTicketMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTicketMessage>>, TError,{ticketId: number;data: BodyType<TicketMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createTicketMessage>>,
+        TError,
+        {ticketId: number;data: BodyType<TicketMessageInput>},
+        TContext
+      > => {
+      return useMutation(getCreateTicketMessageMutationOptions(options));
+    }
 

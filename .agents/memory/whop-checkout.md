@@ -14,3 +14,9 @@ Les plans dynamiques Whop limitent leur titre à 30 caractères.
 **Why:** Whop refuse la création du checkout avec une erreur 400 si le titre dépasse cette limite.
 
 **How to apply:** Garder un titre court et stable pour les plans créés à la volée ; placer le détail des domaines dans la description et les métadonnées.
+
+Les commandes gratuites ne passent pas par Whop : elles sont enregistrées comme payées côté serveur et doivent renvoyer une URL absolue compatible avec le contrat de checkout.
+
+**Why:** Le contrat API valide `purchaseUrl` comme une URL complète, même lorsque le panier Python à 0 € ne nécessite aucun paiement externe.
+
+**How to apply:** Utiliser l’origine de la requête pour construire le retour `/checkout/success`, puis conserver la vérification du statut via la session serveur.

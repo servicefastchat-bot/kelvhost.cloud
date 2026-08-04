@@ -7,7 +7,8 @@
  */
 
 export * from './checkoutInput';
-export * from './checkoutInputDomainsItem';
+export * from './checkoutItem';
+export * from './checkoutItemKind';
 export * from './checkoutSession';
 export * from './checkoutStatus';
 export * from './customerDomain';
@@ -16,5 +17,16 @@ export * from './dnsRecordInput';
 export * from './dnsRecordInputType';
 export * from './domainSearchResult';
 export * from './healthStatus';
+export * from './hostingProduct';
+export * from './hostingProductCategory';
+export * from './hostingService';
 export * from './searchDomainsParams';
+export * from './ticket';
+export * from './ticketDetail';
+export * from './ticketInput';
+export * from './ticketInputPriority';
+export * from './ticketMessage';
+export * from './ticketMessageInput';
+export * from './ticketStatusUpdate';
+export * from './ticketStatusUpdateStatus';
 export * from './whoisUpdate';

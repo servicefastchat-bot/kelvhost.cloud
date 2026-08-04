@@ -145,18 +145,23 @@ export const DeleteDnsRecordResponse = zod.void()
 /**
  * @summary Create a hosted Whop checkout
  */
-export const createCheckoutBodyDomainsItemYearsMax = 10;
+export const createCheckoutBodyItemsItemPriceMin = 0;
 
-export const createCheckoutBodyDomainsItemPriceMin = 0;
+export const createCheckoutBodyItemsItemQuantityMax = 10;
+
+export const createCheckoutBodyItemsItemYearsMax = 10;
 
 
 
 
 export const CreateCheckoutBody = zod.object({
-  "domains": zod.array(zod.object({
-  "domain": zod.string(),
-  "years": zod.int().min(1).max(createCheckoutBodyDomainsItemYearsMax),
-  "price": zod.number().min(createCheckoutBodyDomainsItemPriceMin)
+  "items": zod.array(zod.object({
+  "kind": zod.enum(['domain', 'hosting']),
+  "productId": zod.string(),
+  "name": zod.string(),
+  "price": zod.number().min(createCheckoutBodyItemsItemPriceMin),
+  "quantity": zod.int().min(1).max(createCheckoutBodyItemsItemQuantityMax),
+  "years": zod.int().min(1).max(createCheckoutBodyItemsItemYearsMax).optional()
 })).min(1)
 })
 
@@ -177,6 +182,159 @@ export const GetCheckoutStatusResponse = zod.object({
   "checkoutId": zod.string(),
   "status": zod.string(),
   "verified": zod.boolean()
+})
+
+
+/**
+ * @summary List hosting products
+ */
+export const listHostingProductsResponsePriceMin = 0;
+
+
+
+export const ListHostingProductsResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "category": zod.enum(['VPS', 'Python']),
+  "price": zod.number().min(listHostingProductsResponsePriceMin),
+  "currency": zod.string(),
+  "billing": zod.string(),
+  "specs": zod.array(zod.string()),
+  "available": zod.boolean()
+})
+export const ListHostingProductsResponse = zod.array(ListHostingProductsResponseItem)
+
+
+/**
+ * @summary List customer hosting services
+ */
+export const ListHostingServicesResponseItem = zod.object({
+  "id": zod.int(),
+  "productId": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "status": zod.string(),
+  "price": zod.number(),
+  "billing": zod.string(),
+  "specs": zod.array(zod.string()),
+  "createdAt": zod.coerce.date()
+})
+export const ListHostingServicesResponse = zod.array(ListHostingServicesResponseItem)
+
+
+/**
+ * @summary List customer support tickets
+ */
+export const ListTicketsResponseItem = zod.object({
+  "id": zod.int(),
+  "subject": zod.string(),
+  "status": zod.string(),
+  "priority": zod.string(),
+  "serviceId": zod.int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListTicketsResponse = zod.array(ListTicketsResponseItem)
+
+
+/**
+ * @summary Create a support ticket
+ */
+export const createTicketBodySubjectMin = 3;
+export const createTicketBodySubjectMax = 120;
+
+export const createTicketBodyMessageMin = 5;
+export const createTicketBodyMessageMax = 5000;
+
+
+
+export const CreateTicketBody = zod.object({
+  "subject": zod.string().min(createTicketBodySubjectMin).max(createTicketBodySubjectMax),
+  "message": zod.string().min(createTicketBodyMessageMin).max(createTicketBodyMessageMax),
+  "priority": zod.enum(['Basse', 'Normale', 'Haute']).optional(),
+  "serviceId": zod.int().nullish()
+})
+
+export const CreateTicketResponse = zod.object({
+  "id": zod.int(),
+  "subject": zod.string(),
+  "status": zod.string(),
+  "priority": zod.string(),
+  "serviceId": zod.int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get a ticket with messages
+ */
+export const GetTicketParams = zod.object({
+  "ticketId": zod.coerce.number().int()
+})
+
+export const GetTicketResponse = zod.object({
+  "id": zod.int(),
+  "subject": zod.string(),
+  "status": zod.string(),
+  "priority": zod.string(),
+  "serviceId": zod.int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "ticketId": zod.int(),
+  "author": zod.string(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+}))
+
+
+/**
+ * @summary Update ticket status
+ */
+export const UpdateTicketStatusParams = zod.object({
+  "ticketId": zod.coerce.number().int()
+})
+
+export const UpdateTicketStatusBody = zod.object({
+  "status": zod.enum(['Ouvert', 'En cours', 'Résolu'])
+})
+
+export const UpdateTicketStatusResponse = zod.object({
+  "id": zod.int(),
+  "subject": zod.string(),
+  "status": zod.string(),
+  "priority": zod.string(),
+  "serviceId": zod.int().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Reply to a support ticket
+ */
+export const CreateTicketMessageParams = zod.object({
+  "ticketId": zod.coerce.number().int()
+})
+
+export const createTicketMessageBodyMessageMax = 5000;
+
+
+
+export const CreateTicketMessageBody = zod.object({
+  "message": zod.string().min(1).max(createTicketMessageBodyMessageMax)
+})
+
+export const CreateTicketMessageResponse = zod.object({
+  "id": zod.int(),
+  "ticketId": zod.int(),
+  "author": zod.string(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date()
 })
 
 
