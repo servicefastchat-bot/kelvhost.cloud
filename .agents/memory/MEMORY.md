@@ -2,4 +2,5 @@
 - [Artefacts Vite](vite-artifact-env.md) — Les builds locaux d’un artefact web doivent fournir PORT et BASE_PATH ; le workflow géré les injecte automatiquement.
 - [Portée auth Express](route-auth-scope.md) — Les protections doivent être limitées aux préfixes privés pour ne pas contaminer les routes publiques suivantes.
 - [Accès administrateur Kelvhost](kelvhost-admin-access.md) — L’admin est autorisé côté serveur par l’adresse principale Clerk, jamais par le navigateur ou un mot de passe local.
+- [Identité Clerk Backend](clerk-backend-identity.md) — Dans ce tenant géré, résout l’admin par adresse côté serveur puis compare l’ID utilisateur aux sujets JWT vérifiés.
 - [Initialisation Clerk côté client](clerk-api-bridge.md) — Les requêtes privées doivent attendre l’installation du getter de jeton Clerk avant de monter les pages protégées.

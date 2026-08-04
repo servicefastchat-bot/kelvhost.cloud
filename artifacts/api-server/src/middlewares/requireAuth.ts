@@ -1,14 +1,50 @@
-import { clerkClient, getAuth } from "@clerk/express";
+import { createClerkClient, getAuth } from "@clerk/express";
 import type { NextFunction, Request, Response } from "express";
 import { logger } from "../lib/logger";
 
 export type AuthenticatedRequest = Request & { userId: string };
 
+const serverClerkClient = createClerkClient({
+  secretKey: process.env.CLERK_SECRET_KEY,
+  publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
+});
+
 function getAuthUserId(req: Request): string | null {
+  const candidates = getClerkIdentityCandidates(req);
+  return candidates.find((candidate) => /^user_[A-Za-z0-9]+$/.test(candidate)) ?? candidates[0] ?? null;
+}
+
+function getClerkUserIdForLookup(req: Request): string | null {
+  const candidates = getClerkIdentityCandidates(req);
+  return (
+    candidates.find(
+      (candidate): candidate is string =>
+        typeof candidate === "string" && /^user_[A-Za-z0-9]+$/.test(candidate),
+    ) ?? null
+  );
+}
+
+function getClerkIdentityCandidates(req: Request): string[] {
   const auth = getAuth(req);
-  const claimUserId = auth.sessionClaims?.userId;
-  if (typeof claimUserId === "string" && claimUserId.length > 0) return claimUserId;
-  return typeof auth.userId === "string" && auth.userId.length > 0 ? auth.userId : null;
+  return [...new Set([auth.userId, auth.sessionClaims?.sub, auth.sessionClaims?.userId])].filter(
+    (candidate): candidate is string => typeof candidate === "string" && candidate.length > 0,
+  );
+}
+
+function getPrimaryEmail(user: Awaited<ReturnType<typeof serverClerkClient.users.getUser>>): string {
+  const primaryEmail =
+    user.primaryEmailAddress?.emailAddress ??
+    user.emailAddresses.find((address) => address.id === user.primaryEmailAddressId)?.emailAddress ??
+    user.emailAddresses[0]?.emailAddress;
+  return primaryEmail?.trim().toLowerCase() ?? "";
+}
+
+async function findUserByEmail(email: string) {
+  const result = await serverClerkClient.users.getUserList({
+    emailAddress: [email],
+    limit: 100,
+  });
+  return result.data.find((user) => getPrimaryEmail(user) === email) ?? null;
 }
 
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
@@ -26,8 +62,12 @@ export function getUserId(req: Request): string {
 }
 
 export async function getUserEmail(req: Request): Promise<string> {
-  const user = await clerkClient.users.getUser(getUserId(req));
-  return user.primaryEmailAddress?.emailAddress?.toLowerCase() ?? "";
+  const clerkUserId = getClerkUserIdForLookup(req);
+  if (!clerkUserId) {
+    throw new Error("Clerk user identifier is missing or invalid.");
+  }
+  const user = await serverClerkClient.users.getUser(clerkUserId);
+  return getPrimaryEmail(user);
 }
 
 export async function requireAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -51,14 +91,50 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
     return;
   }
   try {
-    const email = await getUserEmail(req);
-    if (email !== configuredEmail) {
-      res.status(403).json({ error: "Accès administrateur refusé." });
+    const adminUser = await findUserByEmail(configuredEmail);
+    const sessionIdentityMatches = adminUser
+      ? getClerkIdentityCandidates(req).includes(adminUser.id)
+      : false;
+    if (!sessionIdentityMatches) {
+      logger.warn(
+        {
+          reason: "primary_email_mismatch",
+          configuredEmailPresent: true,
+          adminUserFound: Boolean(adminUser),
+        },
+        "Admin identity rejected",
+      );
+      res.status(403).json({
+        error: "Le compte Clerk connecté n’est pas le compte administrateur configuré.",
+        code: "admin_email_mismatch",
+      });
       return;
     }
     (req as AuthenticatedRequest).userId = userId;
     next();
-  } catch {
-    res.status(403).json({ error: "Impossible de vérifier les droits administrateur." });
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : "unknown";
+    const auth = getAuth(req);
+    const lookupId = getClerkUserIdForLookup(req);
+    logger.error(
+      {
+        reason: "primary_email_lookup_failed",
+        errorType: error instanceof Error ? error.name : "unknown",
+        lookupIdPrefix: lookupId?.slice(0, 5) ?? null,
+        lookupIdLength: lookupId?.length ?? 0,
+        authUserIdPrefix: typeof auth.userId === "string" ? auth.userId.slice(0, 5) : null,
+        authUserIdLength: typeof auth.userId === "string" ? auth.userId.length : 0,
+        claimSubjectPrefix: typeof auth.sessionClaims?.sub === "string" ? auth.sessionClaims.sub.slice(0, 5) : null,
+        claimSubjectLength: typeof auth.sessionClaims?.sub === "string" ? auth.sessionClaims.sub.length : 0,
+        errorMessage: errorMessage
+          .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
+          .replace(/sk_(?:test|live)_[A-Za-z0-9_-]+/g, "sk_[redacted]"),
+      },
+      "Admin identity lookup failed",
+    );
+    res.status(403).json({
+      error: "Impossible de vérifier l’identité Clerk du compte administrateur.",
+      code: "admin_identity_lookup_failed",
+    });
   }
 }

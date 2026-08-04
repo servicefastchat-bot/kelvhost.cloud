@@ -272,7 +272,10 @@ function AdminPage() {
   const updateTicket = useUpdateAdminTicket();
   const overview = query.data;
   if (query.isLoading) return <main className="flex min-h-[calc(100dvh-76px)] items-center justify-center"><RefreshCw className="h-7 w-7 animate-spin text-[#ef7658]" /></main>;
-  if (query.isError || !overview) return <main className="mx-auto max-w-[720px] px-5 py-20"><ErrorState message="Accès administrateur refusé ou indisponible." onRetry={() => query.refetch()} /></main>;
+  if (query.isError || !overview) {
+    const apiError = query.error as { data?: { error?: string } } | undefined;
+    return <main className="mx-auto max-w-[720px] px-5 py-20"><ErrorState message={apiError?.data?.error ?? "Accès administrateur refusé ou indisponible."} onRetry={() => query.refetch()} /></main>;
+  }
   const setStatus = (ticketId: number, status: 'Ouvert' | 'En cours' | 'Résolu') => {
     updateTicket.mutate({ ticketId, data: { status } }, { onSuccess: () => { void client.invalidateQueries({ queryKey: query.queryKey }); } });
   };
@@ -281,10 +284,8 @@ function AdminPage() {
 
 function ProtectedAdmin() {
   const { isLoaded, isSignedIn } = useAuth();
-  const { user } = useUser();
   if (!isLoaded) return <main className="flex min-h-[calc(100dvh-76px)] items-center justify-center"><RefreshCw className="h-7 w-7 animate-spin text-[#ef7658]" /></main>;
   if (!isSignedIn) return <Redirect to="/sign-in" />;
-  if (user?.primaryEmailAddress?.emailAddress?.toLowerCase() !== 'kyliansantos1318@gmail.com') return <Redirect to="/account" />;
   return <AdminPage />;
 }
 
