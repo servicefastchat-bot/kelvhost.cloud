@@ -3,6 +3,11 @@ import Whop from "@whop/sdk";
 let clientPromise: Promise<Whop> | null = null;
 
 async function initWhopClient(): Promise<Whop> {
+  const directApiKey = process.env.WHOP_API_KEY?.trim();
+  if (directApiKey) {
+    return new Whop({ apiKey: directApiKey });
+  }
+
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
   const xReplitToken = process.env.REPL_IDENTITY
     ? "repl " + process.env.REPL_IDENTITY

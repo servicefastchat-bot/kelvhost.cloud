@@ -33,6 +33,8 @@ import {
   useSearchDomains,
   useUpdateDomainWhois,
   useUpdateAdminTicket,
+  setAuthTokenGetter,
+  setBaseUrl,
 } from '@workspace/api-client-react';
 import type {
   CustomerDomain,
@@ -79,6 +81,8 @@ const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const discordUrl = 'https://discord.gg/xbeBPHR9zR';
+const apiBaseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || null;
+setBaseUrl(apiBaseUrl);
 const cx = (...classes: Array<string | false | undefined>) => classes.filter(Boolean).join(' ');
 type CartItem = {
   kind: typeof CheckoutItemKind[keyof typeof CheckoutItemKind];
@@ -100,7 +104,7 @@ function Header({ cartCount, onCart }: { cartCount: number; onCart: () => void }
   const { isSignedIn } = useAuth();
   const { user } = useUser();
   const { signOut } = useClerk();
-  const isConfiguredAdmin = user?.primaryEmailAddress?.emailAddress?.toLowerCase() === 'kiki@kiki.be';
+  const isConfiguredAdmin = user?.primaryEmailAddress?.emailAddress?.toLowerCase() === 'kyliansantos1318@gmail.com';
   const links = [{ href: '/', label: 'Trouver un domaine', id: 'find-domain' }, { href: '/hosting', label: 'Hébergement', id: 'hosting' }, { href: '/account', label: 'Mon espace', id: 'account' }];
   return <header className="relative z-20 border-b border-[#ded6c8] bg-[#f7f1e5]/90 backdrop-blur-md"><div className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-5 sm:px-8"><Logo /><nav className="hidden items-center gap-7 md:flex">{links.map((link) => <Link key={link.href} href={link.href} className="text-sm font-semibold text-[#5e6473] transition-colors hover:text-[#202a42]" data-testid={`link-${link.id}`}>{link.label}</Link>)}{isConfiguredAdmin && <Link href="/admin" className="text-sm font-semibold text-[#ef7658] hover:text-[#202a42]" data-testid="link-admin">Admin</Link>}<a href={discordUrl} target="_blank" rel="noreferrer" className="text-sm font-semibold text-[#5e6473] transition-colors hover:text-[#202a42]" data-testid="link-discord">Discord</a><span className="h-4 w-px bg-[#d8cfc0]" /><button onClick={onCart} className="group flex items-center gap-2 text-sm font-semibold text-[#202a42]" data-testid="button-open-cart"><ShoppingBag className="h-4 w-4 transition-transform group-hover:-rotate-6" />Panier{cartCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#ef7658] px-1.5 text-[11px] font-bold text-[#202a42]" data-testid="text-cart-count">{cartCount}</span>}</button>{isSignedIn ? <button onClick={() => signOut({ redirectUrl: basePath || '/' })} className="text-sm font-semibold text-[#2d816e] hover:text-[#202a42]" data-testid="button-sign-out">Déconnexion</button> : <Link href="/sign-in" className="rounded-xl bg-[#202a42] px-3.5 py-2 text-sm font-bold text-[#f7f1e5] hover:bg-[#ef7658] hover:text-[#202a42]" data-testid="link-sign-in">Connexion</Link>}</nav><div className="flex items-center gap-2 md:hidden"><button onClick={onCart} className="relative rounded-xl p-2.5 text-[#202a42]" data-testid="button-mobile-cart"><ShoppingBag className="h-5 w-5" />{cartCount > 0 && <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ef7658] px-1 text-[10px] font-bold">{cartCount}</span>}</button><button onClick={() => setOpen(!open)} className="rounded-xl p-2.5 text-[#202a42]" aria-label="Ouvrir le menu" data-testid="button-mobile-menu">{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button></div></div>{open && <nav className="border-t border-[#ded6c8] bg-[#f7f1e5] px-5 py-4 md:hidden">{links.map((link, index) => <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className={cx('block py-3 text-sm font-semibold', index < links.length - 1 && 'border-b border-[#ded6c8]')} data-testid={`link-mobile-${link.id}`}>{link.label}</Link>)}{isConfiguredAdmin && <Link href="/admin" onClick={() => setOpen(false)} className="block border-b border-[#ded6c8] py-3 text-sm font-semibold text-[#ef7658]" data-testid="link-mobile-admin">Administration</Link>}<a href={discordUrl} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="block border-b border-[#ded6c8] py-3 text-sm font-semibold" data-testid="link-mobile-discord">Rejoindre Discord</a>{isSignedIn ? <button onClick={() => signOut({ redirectUrl: basePath || '/' })} className="block py-3 text-left text-sm font-semibold text-[#2d816e]" data-testid="button-mobile-sign-out">Déconnexion</button> : <Link href="/sign-in" onClick={() => setOpen(false)} className="block py-3 text-sm font-semibold text-[#2d816e]" data-testid="link-mobile-sign-in">Connexion</Link>}</nav>}</header>;
 }
@@ -220,7 +224,7 @@ function ProtectedAdmin() {
   const { user } = useUser();
   if (!isLoaded) return <main className="flex min-h-[calc(100dvh-76px)] items-center justify-center"><RefreshCw className="h-7 w-7 animate-spin text-[#ef7658]" /></main>;
   if (!isSignedIn) return <Redirect to="/sign-in" />;
-  if (user?.primaryEmailAddress?.emailAddress?.toLowerCase() !== 'kiki@kiki.be') return <Redirect to="/account" />;
+  if (user?.primaryEmailAddress?.emailAddress?.toLowerCase() !== 'kyliansantos1318@gmail.com') return <Redirect to="/account" />;
   return <AdminPage />;
 }
 
@@ -417,6 +421,21 @@ function ClerkQueryClientCacheInvalidator() {
   return null;
 }
 
+function RemoteApiAuthBridge() {
+  const { getToken } = useAuth();
+
+  useEffect(() => {
+    if (!apiBaseUrl) {
+      setAuthTokenGetter(null);
+      return;
+    }
+    setAuthTokenGetter(getToken);
+    return () => setAuthTokenGetter(null);
+  }, [getToken]);
+
+  return null;
+}
+
 function ClerkProviderWithRoutes() {
   const [, setLocation] = useLocation();
 
@@ -431,6 +450,7 @@ function ClerkProviderWithRoutes() {
     routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
   >
     <ClerkQueryClientCacheInvalidator />
+    <RemoteApiAuthBridge />
     <QueryClientProvider client={queryClient}>
       <TooltipProvider><Router /><Toaster /></TooltipProvider>
     </QueryClientProvider>

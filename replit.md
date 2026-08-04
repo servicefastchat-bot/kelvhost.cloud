@@ -1,15 +1,16 @@
-# [Project name]
+# Kelvhost
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Plateforme française pour rechercher et acheter des domaines, activer des services VPS/Python, gérer le DNS, recevoir du support et télécharger ses factures.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `pnpm --filter @workspace/api-server run dev` — API Express
+- `pnpm --filter @workspace/kelvhost run dev` — frontend Vite
+- `pnpm run typecheck` — typecheck complet
+- `pnpm run build` — typecheck + build
+- `pnpm --filter @workspace/api-spec run codegen` — régénérer les clients depuis OpenAPI
+- `pnpm --filter @workspace/db run push` — appliquer le schéma PostgreSQL en développement
+- Voir `.env.example`, `docs/DEPLOYMENT.md` et `docs/LARAVEL_MIGRATION.md`
 
 ## Stack
 
@@ -22,23 +23,32 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- Frontend : `artifacts/kelvhost/src/App.tsx`
+- API : `artifacts/api-server/src`
+- Schéma DB : `lib/db/src/schema`
+- Contrat API : `lib/api-spec/openapi.yaml`
+- Déploiement : `vercel.json` et `docs/DEPLOYMENT.md`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Whop reste la source de vérité : aucune activation métier depuis le seul retour navigateur.
+- L’adresse admin `kyliansantos1318@gmail.com` est configurée par `ADMIN_EMAIL` et vérifiée côté serveur avec Clerk.
+- `VITE_API_URL` permet de séparer le frontend et l’API ; sans cette variable, les appels utilisent `/api`.
+- Le contrat OpenAPI est la frontière de compatibilité pour une future API Laravel.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Recherche et achat de domaines, panier mixte domaine/hébergement, checkout Whop, espace client Clerk, DNS, WHOIS, VPS KVM, offre Python gratuite, tickets support, factures PDF et panel administrateur.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+L’administrateur actuel est `kyliansantos1318@gmail.com`. Son mot de passe est géré uniquement dans Clerk.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Les builds Vite manuels nécessitent `PORT` et `BASE_PATH`.
+- En déploiement séparé, définir `VITE_API_URL`, `VITE_CLERK_PROXY_URL`, `PUBLIC_APP_URL` et `CORS_ORIGINS`.
+- Ne jamais afficher ni stocker de secrets dans le dépôt.
 
 ## Pointers
 

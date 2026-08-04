@@ -16,6 +16,8 @@ import { getUserEmail, getUserId, requireAuth } from "../middlewares/requireAuth
 const router: IRouter = Router();
 
 function getOrigin(req: { protocol: string; get(name: string): string | undefined }) {
+  const configuredOrigin = process.env.PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
+  if (configuredOrigin) return configuredOrigin;
   const forwardedProto = req.get("x-forwarded-proto");
   const forwardedHost = req.get("x-forwarded-host");
   const host = forwardedHost ?? req.get("host");
