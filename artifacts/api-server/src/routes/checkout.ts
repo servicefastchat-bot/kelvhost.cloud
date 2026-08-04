@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { db, checkoutSessionsTable, dnsRecordsTable, domainsTable, hostingServicesTable } from "@workspace/db";
 import {
@@ -11,6 +11,7 @@ import {
 import { getWhopClient } from "../lib/whopClient";
 import { extensionPrices } from "./domains";
 import { hostingProducts } from "./hosting";
+import { getUserId, requireAuth } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
 
@@ -21,7 +22,7 @@ function getOrigin(req: { protocol: string; get(name: string): string | undefine
   return `${forwardedProto ?? req.protocol}://${host}`;
 }
 
-router.post("/checkout", async (req, res): Promise<void> => {
+router.post("/checkout", requireAuth, async (req, res): Promise<void> => {
   const parsed = CreateCheckoutBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -74,11 +75,12 @@ router.post("/checkout", async (req, res): Promise<void> => {
   if (total === 0) {
     await db.insert(checkoutSessionsTable).values({
       checkoutId: checkoutIdForFreeOrder,
+      userId: getUserId(req),
       domains: items,
       total: "0",
       status: "paid",
     });
-    await activateHostingItems(items);
+    await activateHostingItems(items, getUserId(req));
     res.status(201).json(CreateCheckoutResponse.parse({
       purchaseUrl: `${getOrigin(req)}/checkout/success?checkout_id=${encodeURIComponent(checkoutIdForFreeOrder)}`,
       checkoutId: checkoutIdForFreeOrder,
@@ -120,6 +122,7 @@ router.post("/checkout", async (req, res): Promise<void> => {
 
   await db.insert(checkoutSessionsTable).values({
     checkoutId: checkout.id,
+    userId: getUserId(req),
     domains: items,
     total: String(total),
   });
@@ -135,18 +138,19 @@ type CheckoutItem = {
   years?: number;
 };
 
-async function activateHostingItems(items: CheckoutItem[]) {
+async function activateHostingItems(items: CheckoutItem[], userId: string) {
   for (const item of items) {
     if (item.kind !== "hosting") continue;
     const [existing] = await db
       .select({ id: hostingServicesTable.id })
       .from(hostingServicesTable)
-      .where(eq(hostingServicesTable.productId, item.productId));
+      .where(and(eq(hostingServicesTable.productId, item.productId), eq(hostingServicesTable.userId, userId)));
     if (existing) continue;
     const product = hostingProducts.find((candidate) => candidate.id === item.productId);
     if (!product) continue;
     await db.insert(hostingServicesTable).values({
       productId: product.id,
+      userId,
       name: product.name,
       category: product.category,
       price: String(product.price),
@@ -157,7 +161,7 @@ async function activateHostingItems(items: CheckoutItem[]) {
   }
 }
 
-router.get("/checkout/:checkoutId/status", async (req, res): Promise<void> => {
+router.get("/checkout/:checkoutId/status", requireAuth, async (req, res): Promise<void> => {
   const params = GetCheckoutStatusParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -167,7 +171,7 @@ router.get("/checkout/:checkoutId/status", async (req, res): Promise<void> => {
   const [session] = await db
     .select()
     .from(checkoutSessionsTable)
-    .where(eq(checkoutSessionsTable.checkoutId, params.data.checkoutId));
+    .where(and(eq(checkoutSessionsTable.checkoutId, params.data.checkoutId), eq(checkoutSessionsTable.userId, getUserId(req))));
   if (!session) {
     res.status(404).json({ error: "Session de paiement introuvable." });
     return;
@@ -199,7 +203,7 @@ router.get("/checkout/:checkoutId/status", async (req, res): Promise<void> => {
         const expiresAt = expires.toISOString().slice(0, 10);
         const [domain] = await db
           .insert(domainsTable)
-          .values({ domain: item.name, expiresAt, status: "Actif", whoisPrivacy: true })
+          .values({ userId: getUserId(req), domain: item.name, expiresAt, status: "Actif", whoisPrivacy: true })
           .returning();
         await db.insert(dnsRecordsTable).values({
           domainId: domain.id,
@@ -209,7 +213,7 @@ router.get("/checkout/:checkoutId/status", async (req, res): Promise<void> => {
           ttl: 3600,
         });
       } else {
-        await activateHostingItems([item]);
+        await activateHostingItems([item], getUserId(req));
       }
     }
     await db

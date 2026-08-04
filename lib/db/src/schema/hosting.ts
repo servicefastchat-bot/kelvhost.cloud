@@ -3,6 +3,7 @@ import { integer, jsonb, pgTable, serial, text, timestamp } from "drizzle-orm/pg
 
 export const hostingServicesTable = pgTable("hosting_services", {
   id: serial("id").primaryKey(),
+  userId: text("user_id"),
   productId: text("product_id").notNull(),
   name: text("name").notNull(),
   category: text("category").notNull(),
@@ -15,6 +16,7 @@ export const hostingServicesTable = pgTable("hosting_services", {
 
 export const ticketsTable = pgTable("tickets", {
   id: serial("id").primaryKey(),
+  userId: text("user_id"),
   subject: text("subject").notNull(),
   status: text("status").notNull().default("Ouvert"),
   priority: text("priority").notNull().default("Normale"),
@@ -25,6 +27,7 @@ export const ticketsTable = pgTable("tickets", {
 
 export const ticketMessagesTable = pgTable("ticket_messages", {
   id: serial("id").primaryKey(),
+  userId: text("user_id"),
   ticketId: integer("ticket_id").notNull().references(() => ticketsTable.id, { onDelete: "cascade" }),
   author: text("author").notNull().default("Vous"),
   message: text("message").notNull(),

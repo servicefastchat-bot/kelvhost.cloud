@@ -1,7 +1,8 @@
 import { Router, type IRouter } from "express";
-import { asc } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { db, hostingServicesTable } from "@workspace/db";
 import { ListHostingProductsResponse, ListHostingServicesResponse } from "@workspace/api-zod";
+import { getUserId, requireAuth } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
 
@@ -98,8 +99,12 @@ router.get("/hosting/products", (_req, res): void => {
   res.json(ListHostingProductsResponse.parse(hostingProducts.map(toProductResponse)));
 });
 
-router.get("/hosting/services", async (_req, res): Promise<void> => {
-  const services = await db.select().from(hostingServicesTable).orderBy(asc(hostingServicesTable.id));
+router.get("/hosting/services", requireAuth, async (req, res): Promise<void> => {
+  const services = await db
+    .select()
+    .from(hostingServicesTable)
+    .where(eq(hostingServicesTable.userId, getUserId(req)))
+    .orderBy(asc(hostingServicesTable.id));
   res.json(
     ListHostingServicesResponse.parse(
       services.map((service) => ({

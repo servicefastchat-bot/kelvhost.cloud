@@ -5,6 +5,7 @@ export const domainsTable = pgTable(
   "domains",
   {
     id: serial("id").primaryKey(),
+    userId: text("user_id"),
     domain: text("domain").notNull(),
     status: text("status").notNull().default("Actif"),
     expiresAt: date("expires_at", { mode: "string" }).notNull(),
@@ -29,6 +30,7 @@ export const dnsRecordsTable = pgTable("dns_records", {
 export const checkoutSessionsTable = pgTable("checkout_sessions", {
   id: serial("id").primaryKey(),
   checkoutId: text("checkout_id").notNull().unique(),
+  userId: text("user_id"),
   domains: jsonb("domains").notNull(),
   total: text("total").notNull(),
   status: text("status").notNull().default("pending"),

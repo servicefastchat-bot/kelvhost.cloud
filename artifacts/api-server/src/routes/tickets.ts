@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { db, ticketMessagesTable, ticketsTable } from "@workspace/db";
 import {
   CreateTicketBody,
@@ -14,6 +14,7 @@ import {
   UpdateTicketStatusParams,
   UpdateTicketStatusResponse,
 } from "@workspace/api-zod";
+import { getUserId, requireAuth } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
 
@@ -29,8 +30,11 @@ function ticketSummary(ticket: typeof ticketsTable.$inferSelect) {
   };
 }
 
-async function getTicketDetail(id: number) {
-  const [ticket] = await db.select().from(ticketsTable).where(eq(ticketsTable.id, id));
+async function getTicketDetail(id: number, userId: string) {
+  const [ticket] = await db
+    .select()
+    .from(ticketsTable)
+    .where(and(eq(ticketsTable.id, id), eq(ticketsTable.userId, userId)));
   if (!ticket) return undefined;
   const messages = await db
     .select()
@@ -49,8 +53,14 @@ async function getTicketDetail(id: number) {
   };
 }
 
-router.get("/tickets", async (_req, res): Promise<void> => {
-  const tickets = await db.select().from(ticketsTable).orderBy(desc(ticketsTable.updatedAt));
+router.use("/tickets", requireAuth);
+
+router.get("/tickets", async (req, res): Promise<void> => {
+  const tickets = await db
+    .select()
+    .from(ticketsTable)
+    .where(eq(ticketsTable.userId, getUserId(req)))
+    .orderBy(desc(ticketsTable.updatedAt));
   res.json(ListTicketsResponse.parse(tickets.map(ticketSummary)));
 });
 
@@ -64,16 +74,18 @@ router.post("/tickets", async (req, res): Promise<void> => {
     .insert(ticketsTable)
     .values({
       subject: parsed.data.subject,
+      userId: getUserId(req),
       priority: parsed.data.priority ?? "Normale",
       serviceId: parsed.data.serviceId ?? null,
     })
     .returning();
   await db.insert(ticketMessagesTable).values({
+    userId: getUserId(req),
     ticketId: ticket.id,
     author: "Vous",
     message: parsed.data.message,
   });
-  const detail = await getTicketDetail(ticket.id);
+  const detail = await getTicketDetail(ticket.id, getUserId(req));
   res.status(201).json(CreateTicketResponse.parse(detail));
 });
 
@@ -83,7 +95,7 @@ router.get("/tickets/:ticketId", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const detail = await getTicketDetail(parsed.data.ticketId);
+  const detail = await getTicketDetail(parsed.data.ticketId, getUserId(req));
   if (!detail) {
     res.status(404).json({ error: "Ticket introuvable." });
     return;
@@ -101,7 +113,7 @@ router.patch("/tickets/:ticketId", async (req, res): Promise<void> => {
   const [ticket] = await db
     .update(ticketsTable)
     .set({ status: body.data.status, updatedAt: new Date() })
-    .where(eq(ticketsTable.id, params.data.ticketId))
+    .where(and(eq(ticketsTable.id, params.data.ticketId), eq(ticketsTable.userId, getUserId(req))))
     .returning();
   if (!ticket) {
     res.status(404).json({ error: "Ticket introuvable." });
@@ -120,16 +132,16 @@ router.post("/tickets/:ticketId/messages", async (req, res): Promise<void> => {
   const [ticket] = await db
     .select({ id: ticketsTable.id })
     .from(ticketsTable)
-    .where(eq(ticketsTable.id, params.data.ticketId));
+    .where(and(eq(ticketsTable.id, params.data.ticketId), eq(ticketsTable.userId, getUserId(req))));
   if (!ticket) {
     res.status(404).json({ error: "Ticket introuvable." });
     return;
   }
   const [message] = await db
     .insert(ticketMessagesTable)
-    .values({ ticketId: ticket.id, author: "Vous", message: body.data.message })
+    .values({ userId: getUserId(req), ticketId: ticket.id, author: "Vous", message: body.data.message })
     .returning();
-  await db.update(ticketsTable).set({ updatedAt: new Date() }).where(eq(ticketsTable.id, ticket.id));
+  await db.update(ticketsTable).set({ updatedAt: new Date() }).where(and(eq(ticketsTable.id, ticket.id), eq(ticketsTable.userId, getUserId(req))));
   res.status(201).json(
     CreateTicketMessageResponse.parse({
       id: message.id,

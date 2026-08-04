@@ -1,4 +1,8 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { ClerkProvider, SignIn, SignUp, useAuth, useClerk, useUser } from '@clerk/react';
+import { publishableKeyFromHost } from '@clerk/react/internal';
+import { frFR } from '@clerk/localizations';
+import { shadcn } from '@clerk/themes';
 import {
   CheckoutItemKind,
   DnsRecordInputType,
@@ -57,13 +61,17 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, Route, Switch, useLocation, useParams } from 'wouter';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, Redirect, Route, Router as WouterRouter, Switch, useLocation, useParams } from 'wouter';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
+const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const discordUrl = 'https://discord.gg/xbeBPHR9zR';
 const cx = (...classes: Array<string | false | undefined>) => classes.filter(Boolean).join(' ');
 type CartItem = {
   kind: typeof CheckoutItemKind[keyof typeof CheckoutItemKind];
@@ -82,12 +90,14 @@ function Logo() {
 
 function Header({ cartCount, onCart }: { cartCount: number; onCart: () => void }) {
   const [open, setOpen] = useState(false);
+  const { isSignedIn } = useAuth();
+  const { signOut } = useClerk();
   const links = [{ href: '/', label: 'Trouver un domaine', id: 'find-domain' }, { href: '/hosting', label: 'Hébergement', id: 'hosting' }, { href: '/account', label: 'Mon espace', id: 'account' }];
-  return <header className="relative z-20 border-b border-[#ded6c8] bg-[#f7f1e5]/90 backdrop-blur-md"><div className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-5 sm:px-8"><Logo /><nav className="hidden items-center gap-7 md:flex">{links.map((link) => <Link key={link.href} href={link.href} className="text-sm font-semibold text-[#5e6473] transition-colors hover:text-[#202a42]" data-testid={`link-${link.id}`}>{link.label}</Link>)}<span className="h-4 w-px bg-[#d8cfc0]" /><button onClick={onCart} className="group flex items-center gap-2 text-sm font-semibold text-[#202a42]" data-testid="button-open-cart"><ShoppingBag className="h-4 w-4 transition-transform group-hover:-rotate-6" />Panier{cartCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#ef7658] px-1.5 text-[11px] font-bold text-[#202a42]" data-testid="text-cart-count">{cartCount}</span>}</button></nav><div className="flex items-center gap-2 md:hidden"><button onClick={onCart} className="relative rounded-xl p-2.5 text-[#202a42]" data-testid="button-mobile-cart"><ShoppingBag className="h-5 w-5" />{cartCount > 0 && <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ef7658] px-1 text-[10px] font-bold">{cartCount}</span>}</button><button onClick={() => setOpen(!open)} className="rounded-xl p-2.5 text-[#202a42]" aria-label="Ouvrir le menu" data-testid="button-mobile-menu">{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button></div></div>{open && <nav className="border-t border-[#ded6c8] bg-[#f7f1e5] px-5 py-4 md:hidden">{links.map((link, index) => <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className={cx('block py-3 text-sm font-semibold', index < links.length - 1 && 'border-b border-[#ded6c8]')} data-testid={`link-mobile-${link.id}`}>{link.label}</Link>)}</nav>}</header>;
+  return <header className="relative z-20 border-b border-[#ded6c8] bg-[#f7f1e5]/90 backdrop-blur-md"><div className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-5 sm:px-8"><Logo /><nav className="hidden items-center gap-7 md:flex">{links.map((link) => <Link key={link.href} href={link.href} className="text-sm font-semibold text-[#5e6473] transition-colors hover:text-[#202a42]" data-testid={`link-${link.id}`}>{link.label}</Link>)}<a href={discordUrl} target="_blank" rel="noreferrer" className="text-sm font-semibold text-[#5e6473] transition-colors hover:text-[#202a42]" data-testid="link-discord">Discord</a><span className="h-4 w-px bg-[#d8cfc0]" /><button onClick={onCart} className="group flex items-center gap-2 text-sm font-semibold text-[#202a42]" data-testid="button-open-cart"><ShoppingBag className="h-4 w-4 transition-transform group-hover:-rotate-6" />Panier{cartCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#ef7658] px-1.5 text-[11px] font-bold text-[#202a42]" data-testid="text-cart-count">{cartCount}</span>}</button>{isSignedIn ? <button onClick={() => signOut({ redirectUrl: basePath || '/' })} className="text-sm font-semibold text-[#2d816e] hover:text-[#202a42]" data-testid="button-sign-out">Déconnexion</button> : <Link href="/sign-in" className="rounded-xl bg-[#202a42] px-3.5 py-2 text-sm font-bold text-[#f7f1e5] hover:bg-[#ef7658] hover:text-[#202a42]" data-testid="link-sign-in">Connexion</Link>}</nav><div className="flex items-center gap-2 md:hidden"><button onClick={onCart} className="relative rounded-xl p-2.5 text-[#202a42]" data-testid="button-mobile-cart"><ShoppingBag className="h-5 w-5" />{cartCount > 0 && <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ef7658] px-1 text-[10px] font-bold">{cartCount}</span>}</button><button onClick={() => setOpen(!open)} className="rounded-xl p-2.5 text-[#202a42]" aria-label="Ouvrir le menu" data-testid="button-mobile-menu">{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button></div></div>{open && <nav className="border-t border-[#ded6c8] bg-[#f7f1e5] px-5 py-4 md:hidden">{links.map((link, index) => <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className={cx('block py-3 text-sm font-semibold', index < links.length - 1 && 'border-b border-[#ded6c8]')} data-testid={`link-mobile-${link.id}`}>{link.label}</Link>)}<a href={discordUrl} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="block border-b border-[#ded6c8] py-3 text-sm font-semibold" data-testid="link-mobile-discord">Rejoindre Discord</a>{isSignedIn ? <button onClick={() => signOut({ redirectUrl: basePath || '/' })} className="block py-3 text-left text-sm font-semibold text-[#2d816e]" data-testid="button-mobile-sign-out">Déconnexion</button> : <Link href="/sign-in" onClick={() => setOpen(false)} className="block py-3 text-sm font-semibold text-[#2d816e]" data-testid="link-mobile-sign-in">Connexion</Link>}</nav>}</header>;
 }
 
 function Shell({ children, cartCount, onCart }: { children: ReactNode; cartCount: number; onCart: () => void }) {
-  return <div className="grain min-h-[100dvh] bg-[#f7f1e5] text-[#202a42]"><Header cartCount={cartCount} onCart={onCart} />{children}<footer className="border-t border-[#ded6c8] bg-[#f0e8da]"><div className="mx-auto flex max-w-[1240px] flex-col gap-3 px-5 py-8 text-xs text-[#686e7b] sm:flex-row sm:items-center sm:justify-between sm:px-8"><span className="font-display text-base font-bold text-[#202a42]">kelvhost<span className="text-[#ef7658]">.</span></span><span>Des domaines simples, un support qui répond.</span><span className="font-mono-brand tracking-tight">FR · 2024—25</span></div></footer></div>;
+  return <div className="grain min-h-[100dvh] bg-[#f7f1e5] text-[#202a42]"><Header cartCount={cartCount} onCart={onCart} />{children}<footer className="border-t border-[#ded6c8] bg-[#f0e8da]"><div className="mx-auto flex max-w-[1240px] flex-col gap-3 px-5 py-8 text-xs text-[#686e7b] sm:flex-row sm:items-center sm:justify-between sm:px-8"><span className="font-display text-base font-bold text-[#202a42]">kelvhost<span className="text-[#ef7658]">.</span></span><span>Des domaines simples, un support qui répond.</span><a href={discordUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#2d816e] hover:text-[#202a42]" data-testid="footer-discord">Rejoindre Discord</a><span className="font-mono-brand tracking-tight">FR · 2024—25</span></div></footer></div>;
 }
 
 function SearchForm({ initial = '', onSearch, compact = false }: { initial?: string; onSearch: (value: string) => void; compact?: boolean }) {
@@ -107,6 +117,14 @@ function Home({ cart, addToCart }: { cart: CartItem[]; addToCart: (item: CartIte
   const results = search.data ?? [];
   const products = (hostingQuery.data ?? []).filter((product) => product.available).slice(0, 3);
   return <main><section className="paper-grid relative overflow-hidden border-b border-[#ded6c8]"><div className="mx-auto grid max-w-[1240px] gap-12 px-5 pb-16 pt-14 sm:px-8 sm:pt-20 lg:grid-cols-[1.08fr_.92fr] lg:items-center lg:gap-8 lg:pb-24"><div className="animate-rise"><div className="mb-6 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#2d816e]"><span className="h-2 w-2 animate-pulse-soft rounded-full bg-[#3a9c83]" /> Le domaine qui vous ressemble</div><h1 className="max-w-[650px] font-display text-[clamp(3rem,8vw,6.25rem)] font-bold leading-[.92] tracking-[-.075em] text-[#202a42]">Votre idée mérite <span className="relative inline-block text-[#ef7658]">son adresse<span className="absolute -bottom-1 left-1 right-0 h-2 -rotate-2 rounded-full bg-[#f3c780]/80" /></span>.</h1><p className="mt-7 max-w-[490px] text-lg leading-7 text-[#656b78]">Trouvez, achetez et gérez votre nom de domaine sans détour. Puis donnez-lui un serveur à la hauteur.</p><div className="mt-9"><SearchForm onSearch={setQuery} /></div><div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#7d8189]"><span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-[#3a9c83]" /> WHOIS privé inclus</span><span className="flex items-center gap-1.5"><Zap className="h-4 w-4 text-[#ef7658]" /> Mise en ligne immédiate</span></div></div><div className="relative mx-auto w-full max-w-[470px] lg:justify-self-end"><div className="absolute -right-4 top-1/2 h-56 w-56 -translate-y-1/2 rounded-full bg-[#d9eee7] blur-3xl" /><div className="relative rounded-[28px] border border-[#cfc6b6] bg-[#fcf8f0]/85 p-5 shadow-[12px_18px_0_hsl(224_31%_17%/.08)] backdrop-blur"><div className="flex items-center justify-between border-b border-[#ded6c8] pb-4"><span className="font-mono-brand text-[11px] uppercase tracking-[.18em] text-[#7c818c]">Votre infrastructure</span><span className="rounded-full bg-[#f3c780] px-2.5 py-1 text-[11px] font-bold text-[#76552c]">simplement</span></div><div className="space-y-3 pt-5"><div className="flex items-center gap-3 rounded-2xl bg-[#202a42] px-4 py-4 text-[#f7f1e5]"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ef7658] text-sm font-bold">01</span><div><p className="font-display font-semibold">Une adresse claire</p><p className="mt-1 text-xs text-[#b9bdc6]">Domaine et DNS sans détour</p></div></div><div className="flex items-center gap-3 rounded-2xl bg-[#d9eee7] px-4 py-4 text-[#202a42]"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8bc8b4] text-sm font-bold">02</span><div><p className="font-display font-semibold">Un serveur qui suit</p><p className="mt-1 text-xs text-[#477d70]">VPS ou Python, selon le projet</p></div></div><div className="flex items-center gap-3 rounded-2xl bg-[#f0e8da] px-4 py-4 text-[#202a42]"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f3c780] text-sm font-bold">03</span><div><p className="font-display font-semibold">Un support humain</p><p className="mt-1 text-xs text-[#777d87]">Une réponse, pas un labyrinthe</p></div></div></div></div></div></div></section>{query ? <section className="mx-auto max-w-[1240px] px-5 py-12 sm:px-8 lg:py-16" aria-live="polite"><div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#8b8f96]">Résultats pour</p><h2 className="mt-2 font-display text-3xl font-bold tracking-[-.05em]">Choisissez votre adresse</h2></div><SearchForm initial={query} compact onSearch={setQuery} /></div>{search.isLoading && <div className="grid gap-3 md:grid-cols-2">{[1, 2, 3, 4].map((item) => <div key={item} className="h-[132px] animate-pulse rounded-2xl border border-[#ded6c8] bg-[#f0e8da]" />)}</div>}{search.isError && <ErrorState message="La recherche n’a pas abouti." onRetry={() => search.refetch()} />}{!search.isLoading && !search.isError && results.length === 0 && <EmptyState icon={<Search className="h-6 w-6" />} title="Aucun résultat pour le moment" description="Essayez un autre nom, sans accent ni espace." />}{!search.isLoading && !search.isError && results.length > 0 && <div className="grid gap-3 md:grid-cols-2">{results.map((result, index) => <DomainResultCard key={`${result.domain}-${index}`} result={result} inCart={cart.some((item) => item.name === result.domain)} onAdd={() => addToCart(domainCartItem(result))} />)}</div>}</section> : <><section className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 lg:py-20"><div className="grid gap-5 lg:grid-cols-[1fr_1.55fr]"><div className="rounded-[24px] bg-[#202a42] p-7 text-[#f7f1e5] sm:p-9"><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#8bc8b4]">La promesse Kelvhost</p><h2 className="mt-12 max-w-[330px] font-display text-4xl font-bold leading-[.95] tracking-[-.06em]">Moins d’onglets. Plus de projet.</h2><p className="mt-5 max-w-[320px] text-sm leading-6 text-[#b9bdc6]">Une adresse, un serveur et une équipe joignable au même endroit.</p><Link href="/hosting" className="mt-10 inline-flex items-center gap-2 text-sm font-bold text-[#f3c780] hover:text-[#ef7658]" data-testid="link-discover-hosting">Voir les offres d’hébergement <ArrowRight className="h-4 w-4" /></Link></div><div className="rounded-[24px] border border-[#ded6c8] bg-[#fcf8f0] p-7 sm:p-9"><div className="flex items-start justify-between"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#8b8f96]">Pour aller plus loin</p><h2 className="mt-3 font-display text-3xl font-bold tracking-[-.055em]">Le projet grandit avec vous.</h2></div><Server className="h-7 w-7 text-[#ef7658]" /></div><p className="mt-6 max-w-[560px] text-sm leading-6 text-[#707681]">Choisissez une offre réelle du catalogue, comparez ses caractéristiques et ajoutez-la au même panier que votre domaine.</p><div className="mt-8 flex flex-wrap gap-3"><span className="rounded-full bg-[#d9eee7] px-3 py-2 text-xs font-bold text-[#287563]">VPS configurables</span><span className="rounded-full bg-[#f0e8da] px-3 py-2 text-xs font-bold text-[#626873]">Python prêt à lancer</span><span className="rounded-full bg-[#f8dfd7] px-3 py-2 text-xs font-bold text-[#a14b39]">Prix TTC</span></div></div></div><div className="mt-16 flex flex-col gap-4 border-y border-[#ded6c8] py-5 text-sm text-[#666d79] sm:flex-row sm:items-center sm:justify-between"><span className="font-semibold text-[#202a42]">Avec Kelvhost</span><span>Gestion DNS simple</span><span>Renouvellement sans surprise</span><span>Support en français</span></div></section><HostingDiscovery products={products} query={hostingQuery} addToCart={addToCart} /></>}</main>;
+}
+
+function HomeRedirect({ cart, addToCart }: { cart: CartItem[]; addToCart: (item: CartItem) => void }) {
+  const { isLoaded, isSignedIn } = useAuth();
+  if (!isLoaded) {
+    return <main className="flex min-h-[calc(100dvh-76px)] items-center justify-center px-5"><RefreshCw className="h-7 w-7 animate-spin text-[#ef7658]" /></main>;
+  }
+  return isSignedIn ? <Redirect to="/account" /> : <Home cart={cart} addToCart={addToCart} />;
 }
 
 function HostingDiscovery({ products, query, addToCart }: { products: HostingProduct[]; query: ReturnType<typeof useListHostingProducts>; addToCart: (item: CartItem) => void }) {
@@ -141,6 +159,17 @@ function Account() {
   const selected = domains.find((domain) => domain.id === selectedId) ?? domains[0];
   useEffect(() => { if (selected && selectedId === null) setSelectedId(selected.id); }, [selected, selectedId]);
   return <main className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8 sm:py-14"><div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#2d816e]">Espace client</p><h1 className="mt-3 font-display text-4xl font-bold tracking-[-.065em] sm:text-5xl">Vos projets, au même endroit.</h1><p className="mt-3 max-w-[560px] text-[#707681]">Domaines, services actifs et support : un aperçu net, sans jargon.</p></div><div className="flex flex-wrap gap-2"><Link href="/" className="inline-flex items-center gap-2 rounded-xl border border-[#cfc6b6] bg-[#fcf8f0] px-4 py-3 text-sm font-bold transition-colors hover:border-[#202a42]" data-testid="link-add-domain"><Plus className="h-4 w-4 text-[#ef7658]" /> Ajouter un domaine</Link><Link href="/hosting" className="inline-flex items-center gap-2 rounded-xl bg-[#202a42] px-4 py-3 text-sm font-bold text-[#f7f1e5] transition-colors hover:bg-[#ef7658] hover:text-[#202a42]" data-testid="link-add-hosting"><Server className="h-4 w-4 text-[#8bc8b4]" /> Ajouter un serveur</Link></div></div><section><div className="mb-5 flex items-end justify-between"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#8b8f96]">Vos domaines</p><h2 className="mt-2 font-display text-3xl font-bold tracking-[-.05em]">Une adresse, tous les réglages.</h2></div>{domains.length > 0 && <span className="font-mono-brand text-xs text-[#858a91]">{domains.length} domaine{domains.length > 1 ? 's' : ''}</span>}</div>{domainsQuery.isLoading && <div className="grid gap-4 lg:grid-cols-[.8fr_1.5fr]"><div className="h-80 animate-pulse rounded-[22px] bg-[#ece4d8]" /><div className="h-80 animate-pulse rounded-[22px] bg-[#ece4d8]" /></div>}{domainsQuery.isError && <ErrorState message="Votre espace domaines est momentanément indisponible." onRetry={() => domainsQuery.refetch()} />}{!domainsQuery.isLoading && !domainsQuery.isError && domains.length === 0 && <EmptyState icon={<Globe2 className="h-7 w-7" />} title="Votre carnet est encore vide" description="Recherchez votre premier domaine et donnez une adresse à votre projet." action={<Link href="/" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#202a42] px-4 py-3 text-sm font-bold text-[#f7f1e5]" data-testid="link-empty-search">Trouver mon domaine <ArrowRight className="h-4 w-4" /></Link>} />}{!domainsQuery.isLoading && !domainsQuery.isError && domains.length > 0 && <div className="grid items-start gap-5 lg:grid-cols-[.8fr_1.5fr]"><div className="space-y-3">{domains.map((domain) => <button key={domain.id} onClick={() => setSelectedId(domain.id)} className={cx('w-full rounded-[20px] border p-5 text-left transition-all', selected?.id === domain.id ? 'border-[#202a42] bg-[#202a42] text-[#f7f1e5] shadow-[6px_7px_0_hsl(15_82%_59%/.65)]' : 'border-[#ded6c8] bg-[#fcf8f0] hover:-translate-y-0.5 hover:border-[#bdb3a3]')} data-testid={`button-select-domain-${domain.id}`}><div className="flex items-center justify-between gap-3"><span className="truncate font-display text-lg font-bold">{domain.domain}</span><ChevronRight className={cx('h-4 w-4 shrink-0', selected?.id === domain.id ? 'text-[#ef7658]' : 'text-[#959aa1]')} /></div><div className={cx('mt-4 flex items-center justify-between text-xs', selected?.id === domain.id ? 'text-[#b9bdc6]' : 'text-[#848a93]')}><StatusPill status={domain.status} /><span>Expire le {formatDate(domain.expiresAt)}</span></div></button>)}</div>{selected && <DomainDetails domain={selected} />}</div>}</section><section className="mt-16"><SectionHeader eyebrow="Services actifs" title="L’infrastructure qui tourne déjà." count={services.length} countLabel="service" /><ServiceList query={servicesQuery} services={services} /></section><section className="mt-16"><SectionHeader eyebrow="Support Kelvhost" title="Une question ? On la suit jusqu’au bout." count={tickets.length} countLabel="ticket" /><TicketCenter tickets={tickets} query={ticketsQuery} services={services} selectedTicketId={selectedTicketId} onSelect={setSelectedTicketId} /></section></main>;
+}
+
+function ProtectedAccount() {
+  const { isLoaded, isSignedIn } = useAuth();
+  if (!isLoaded) {
+    return <main className="flex min-h-[calc(100dvh-76px)] items-center justify-center px-5"><RefreshCw className="h-7 w-7 animate-spin text-[#ef7658]" /></main>;
+  }
+  if (!isSignedIn) {
+    return <Redirect to="/sign-in" />;
+  }
+  return <Account />;
 }
 
 function SectionHeader({ eyebrow, title, count, countLabel }: { eyebrow: string; title: string; count: number; countLabel: string }) {
@@ -211,10 +240,11 @@ function DnsRow({ record, onDelete, deleting }: { record: DnsRecord; onDelete: (
 
 function CartDrawer({ cart, onRemove, onClose }: { cart: CartItem[]; onRemove: (productId: string) => void; onClose: () => void }) {
   const checkout = useCreateCheckout();
+  const { isSignedIn } = useAuth();
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const [error, setError] = useState('');
   const pay = () => checkout.mutate({ data: { items: cart.map(({ category, billing, ...item }) => item) } }, { onSuccess: (session) => { window.location.href = session.purchaseUrl; }, onError: () => setError('Le paiement n’a pas pu être lancé.') });
-  return <><div className="fixed inset-0 z-10 bg-[#202a42]/20 backdrop-blur-[2px]" onClick={onClose} data-testid="overlay-cart" /><aside className="fixed right-0 top-0 z-20 flex h-[100dvh] w-full max-w-[430px] flex-col border-l border-[#414961] bg-[#202a42] p-6 text-[#f7f1e5] shadow-[-20px_0_50px_hsl(224_31%_17%/.15)] animate-rise" data-testid="drawer-cart"><div className="flex items-start justify-between"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#8bc8b4]">Panier</p><h2 className="mt-2 font-display text-3xl font-bold tracking-[-.06em]">{cart.length ? 'Prêt à partir ?' : 'Votre panier est vide'}</h2></div><button onClick={onClose} className="rounded-full p-2 text-[#b9bdc6] hover:bg-[#414961]" aria-label="Fermer le panier" data-testid="button-close-cart"><X className="h-5 w-5" /></button></div>{cart.length === 0 ? <div className="flex flex-1 flex-col items-center justify-center text-center"><ShoppingBag className="h-10 w-10 text-[#ef7658]" /><p className="mt-4 text-sm text-[#b9bdc6]">Les domaines et serveurs que vous ajoutez apparaîtront ici.</p><Link href="/" onClick={onClose} className="mt-5 rounded-xl bg-[#ef7658] px-4 py-3 text-sm font-bold text-[#202a42]" data-testid="link-cart-empty-home">Trouver un domaine</Link></div> : <><div className="mt-10 flex-1 space-y-3 overflow-y-auto">{cart.map((item) => <div key={item.productId} className="flex items-center justify-between gap-3 rounded-2xl bg-[#2d3854] p-4"><div className="min-w-0"><span className="font-mono-brand text-[10px] uppercase tracking-[.14em] text-[#8bc8b4]">{item.kind === CheckoutItemKind.domain ? 'Domaine' : item.category}</span><p className="truncate font-display text-lg font-bold">{item.name}</p><p className="mt-1 text-xs text-[#afb5c1]">{item.kind === CheckoutItemKind.domain ? 'Enregistrement · 1 an' : `Service · ${item.billing}`}</p></div><div className="flex items-center gap-3"><span className="font-mono-brand text-sm">{formatPrice(item.price)} €</span><button onClick={() => onRemove(item.productId)} className="text-[#aeb4bf] hover:text-[#ef7658]" aria-label={`Retirer ${item.name}`} data-testid={`button-drawer-remove-${item.productId}`}><Trash2 className="h-4 w-4" /></button></div></div>)}</div><div className="border-t border-[#414961] pt-5"><div className="flex items-end justify-between"><span className="text-sm text-[#b9bdc6]">Total TTC</span><span className="font-display text-3xl font-bold">{formatPrice(total)} €</span></div><button onClick={pay} disabled={checkout.isPending} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#ef7658] px-4 py-3.5 text-sm font-bold text-[#202a42] disabled:opacity-60" data-testid="button-checkout">{checkout.isPending ? <RefreshCw className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />} Continuer vers Whop</button>{error && <p className="mt-3 text-xs text-[#f3b3a1]" data-testid="error-checkout">{error}</p>}<p className="mt-4 text-center text-[11px] text-[#969daa]">Paiement sécurisé · retour automatique chez Kelvhost</p></div></>}</aside></>;
+  return <><div className="fixed inset-0 z-10 bg-[#202a42]/20 backdrop-blur-[2px]" onClick={onClose} data-testid="overlay-cart" /><aside className="fixed right-0 top-0 z-20 flex h-[100dvh] w-full max-w-[430px] flex-col border-l border-[#414961] bg-[#202a42] p-6 text-[#f7f1e5] shadow-[-20px_0_50px_hsl(224_31%_17%/.15)] animate-rise" data-testid="drawer-cart"><div className="flex items-start justify-between"><div><p className="font-mono-brand text-xs uppercase tracking-[-.06em] text-[#8bc8b4]">Panier</p><h2 className="mt-2 font-display text-3xl font-bold tracking-[-.06em]">{cart.length ? 'Prêt à partir ?' : 'Votre panier est vide'}</h2></div><button onClick={onClose} className="rounded-full p-2 text-[#b9bdc6] hover:bg-[#414961]" aria-label="Fermer le panier" data-testid="button-close-cart"><X className="h-5 w-5" /></button></div>{cart.length === 0 ? <div className="flex flex-1 flex-col items-center justify-center text-center"><ShoppingBag className="h-10 w-10 text-[#ef7658]" /><p className="mt-4 text-sm text-[#b9bdc6]">Les domaines et serveurs que vous ajoutez apparaîtront ici.</p><Link href="/" onClick={onClose} className="mt-5 rounded-xl bg-[#ef7658] px-4 py-3 text-sm font-bold text-[#202a42]" data-testid="link-cart-empty-home">Trouver un domaine</Link></div> : <><div className="mt-10 flex-1 space-y-3 overflow-y-auto">{cart.map((item) => <div key={item.productId} className="flex items-center justify-between gap-3 rounded-2xl bg-[#2d3854] p-4"><div className="min-w-0"><span className="font-mono-brand text-[10px] uppercase tracking-[.14em] text-[#8bc8b4]">{item.kind === CheckoutItemKind.domain ? 'Domaine' : item.category}</span><p className="truncate font-display text-lg font-bold">{item.name}</p><p className="mt-1 text-xs text-[#afb5c1]">{item.kind === CheckoutItemKind.domain ? 'Enregistrement · 1 an' : `Service · ${item.billing}`}</p></div><div className="flex items-center gap-3"><span className="font-mono-brand text-sm">{formatPrice(item.price)} €</span><button onClick={() => onRemove(item.productId)} className="text-[#aeb4bf] hover:text-[#ef7658]" aria-label={`Retirer ${item.name}`} data-testid={`button-drawer-remove-${item.productId}`}><Trash2 className="h-4 w-4" /></button></div></div>)}</div><div className="border-t border-[#414961] pt-5"><div className="flex items-end justify-between"><span className="text-sm text-[#b9bdc6]">Total TTC</span><span className="font-display text-3xl font-bold">{formatPrice(total)} €</span></div>{isSignedIn ? <button onClick={pay} disabled={checkout.isPending} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#ef7658] px-4 py-3.5 text-sm font-bold text-[#202a42] disabled:opacity-60" data-testid="button-checkout">{checkout.isPending ? <RefreshCw className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />} Continuer vers Whop</button> : <Link href="/sign-in" onClick={onClose} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#ef7658] px-4 py-3.5 text-sm font-bold text-[#202a42]" data-testid="link-cart-sign-in"><LockKeyhole className="h-4 w-4" /> Se connecter pour continuer</Link>}{error && <p className="mt-3 text-xs text-[#f3b3a1]" data-testid="error-checkout">{error}</p>}<p className="mt-4 text-center text-[11px] text-[#969daa]">Paiement sécurisé · retour automatique chez Kelvhost</p></div></>}</aside></>;
 }
 
 function CheckoutSuccess() {
@@ -257,11 +287,106 @@ function Router() {
   const [cartOpen, setCartOpen] = useState(false);
   const addToCart = (item: CartItem) => setCart((current) => current.some((entry) => entry.productId === item.productId) ? current : [...current, item]);
   const removeFromCart = (productId: string) => setCart((current) => current.filter((item) => item.productId !== productId));
-  return <Shell cartCount={cart.length} onCart={() => setCartOpen(true)}><Switch><Route path="/" component={() => <Home cart={cart} addToCart={addToCart} />} /><Route path="/hosting" component={() => <Hosting cart={cart} addToCart={addToCart} />} /><Route path="/account" component={Account} /><Route path="/checkout/success" component={CheckoutSuccess} /><Route component={NotFound} /></Switch>{cartOpen && <CartDrawer cart={cart} onRemove={removeFromCart} onClose={() => setCartOpen(false)} />}</Shell>;
+  return <Shell cartCount={cart.length} onCart={() => setCartOpen(true)}><Switch><Route path="/" component={() => <HomeRedirect cart={cart} addToCart={addToCart} />} /><Route path="/hosting" component={() => <Hosting cart={cart} addToCart={addToCart} />} /><Route path="/account" component={ProtectedAccount} /><Route path="/checkout/success" component={CheckoutSuccess} /><Route path="/sign-in/*?" component={SignInPage} /><Route path="/sign-up/*?" component={SignUpPage} /><Route component={NotFound} /></Switch>{cartOpen && <CartDrawer cart={cart} onRemove={removeFromCart} onClose={() => setCartOpen(false)} />}</Shell>;
+}
+
+const clerkAppearance = {
+  theme: shadcn,
+  cssLayerName: 'clerk',
+  options: {
+    logoPlacement: 'inside' as const,
+    logoLinkUrl: basePath || '/',
+    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+  },
+  variables: {
+    colorPrimary: '#ef7658',
+    colorForeground: '#202a42',
+    colorMutedForeground: '#6c727d',
+    colorDanger: '#b44e37',
+    colorBackground: '#fcf8f0',
+    colorInput: '#f7f1e5',
+    colorInputForeground: '#202a42',
+    colorNeutral: '#cfc6b6',
+    fontFamily: 'DM Sans',
+    borderRadius: '1rem',
+  },
+  elements: {
+    rootBox: 'w-full flex justify-center',
+    cardBox: 'bg-[#fcf8f0] rounded-2xl w-[440px] max-w-full overflow-hidden',
+    card: '!shadow-none !border-0 !bg-transparent !rounded-none',
+    footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
+    headerTitle: 'text-[#202a42] font-display',
+    headerSubtitle: 'text-[#6c727d]',
+    socialButtonsBlockButtonText: 'text-[#202a42]',
+    formFieldLabel: 'text-[#202a42]',
+    footerActionLink: 'text-[#b44e37] font-semibold',
+    footerActionText: 'text-[#6c727d]',
+    dividerText: 'text-[#6c727d]',
+    formFieldSuccessText: 'text-[#287563]',
+    alertText: 'text-[#a14b39]',
+    formButtonPrimary: 'bg-[#ef7658] text-[#202a42] hover:bg-[#e66548]',
+    formFieldInput: 'bg-[#f7f1e5] text-[#202a42] border-[#cfc6b6]',
+    footerAction: 'text-[#6c727d]',
+    dividerLine: 'bg-[#ded6c8]',
+    alert: 'bg-[#f8dfd7] border-[#edc4b8]',
+    otpCodeFieldInput: 'bg-[#f7f1e5] text-[#202a42] border-[#cfc6b6]',
+    formFieldRow: 'text-[#202a42]',
+    main: 'bg-transparent',
+  },
+};
+
+function SignInPage() {
+  return <main className="flex min-h-[calc(100dvh-76px)] items-center justify-center bg-[#f7f1e5] px-5 py-12"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} fallbackRedirectUrl={`${basePath}/account`} appearance={clerkAppearance} /></main>;
+}
+
+function SignUpPage() {
+  return <main className="flex min-h-[calc(100dvh-76px)] items-center justify-center bg-[#f7f1e5] px-5 py-12"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} fallbackRedirectUrl={`${basePath}/account`} appearance={clerkAppearance} /></main>;
+}
+
+function stripBase(path: string) {
+  return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
+}
+
+function ClerkQueryClientCacheInvalidator() {
+  const { addListener } = useClerk();
+  const previousUserId = useRef<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    const unsubscribe = addListener(({ user }) => {
+      const userId = user?.id ?? null;
+      if (previousUserId.current !== undefined && previousUserId.current !== userId) {
+        queryClient.clear();
+      }
+      previousUserId.current = userId;
+    });
+    return unsubscribe;
+  }, [addListener]);
+
+  return null;
+}
+
+function ClerkProviderWithRoutes() {
+  const [, setLocation] = useLocation();
+
+  return <ClerkProvider
+    publishableKey={clerkPubKey}
+    proxyUrl={clerkProxyUrl}
+    appearance={clerkAppearance}
+    signInUrl={`${basePath}/sign-in`}
+    signUpUrl={`${basePath}/sign-up`}
+    localization={frFR}
+    routerPush={(to) => setLocation(stripBase(to))}
+    routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
+  >
+    <ClerkQueryClientCacheInvalidator />
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider><Router /><Toaster /></TooltipProvider>
+    </QueryClientProvider>
+  </ClerkProvider>;
 }
 
 function App() {
-  return <QueryClientProvider client={queryClient}><TooltipProvider><Router /><Toaster /></TooltipProvider></QueryClientProvider>;
+  return <WouterRouter base={basePath}><ClerkProviderWithRoutes /></WouterRouter>;
 }
 
 export default App;

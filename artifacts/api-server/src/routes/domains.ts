@@ -15,6 +15,7 @@ import {
   UpdateDomainWhoisParams,
   UpdateDomainWhoisResponse,
 } from "@workspace/api-zod";
+import { getUserId, requireAuth } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
 
@@ -77,8 +78,11 @@ function formatDomain(domain: typeof domainsTable.$inferSelect, dnsRecords: type
   };
 }
 
-async function getDomainWithRecords(id: number) {
-  const [domain] = await db.select().from(domainsTable).where(eq(domainsTable.id, id));
+async function getDomainWithRecords(id: number, userId: string) {
+  const [domain] = await db
+    .select()
+    .from(domainsTable)
+    .where(and(eq(domainsTable.id, id), eq(domainsTable.userId, userId)));
   if (!domain) return undefined;
   const records = await db
     .select()
@@ -121,8 +125,13 @@ router.get("/domains/search", async (req, res): Promise<void> => {
   res.json(SearchDomainsResponse.parse(results));
 });
 
-router.get("/domains", async (_req, res): Promise<void> => {
-  const domains = await db.select().from(domainsTable).orderBy(asc(domainsTable.id));
+router.get("/domains", requireAuth, async (req, res): Promise<void> => {
+
+  const domains = await db
+    .select()
+    .from(domainsTable)
+    .where(eq(domainsTable.userId, getUserId(req)))
+    .orderBy(asc(domainsTable.id));
   const results = await Promise.all(
     domains.map(async (domain) => {
       const records = await db
@@ -136,6 +145,8 @@ router.get("/domains", async (_req, res): Promise<void> => {
   res.json(ListDomainsResponse.parse(results));
 });
 
+router.use("/domains/:domainId", requireAuth);
+
 router.patch("/domains/:domainId/whois", async (req, res): Promise<void> => {
   const params = UpdateDomainWhoisParams.safeParse(req.params);
   const body = UpdateDomainWhoisBody.safeParse(req.body);
@@ -144,11 +155,19 @@ router.patch("/domains/:domainId/whois", async (req, res): Promise<void> => {
     return;
   }
 
+  const [ownedDomain] = await db
+    .select({ id: domainsTable.id })
+    .from(domainsTable)
+    .where(and(eq(domainsTable.id, params.data.domainId), eq(domainsTable.userId, getUserId(req))));
+  if (!ownedDomain) {
+    res.status(404).json({ error: "Domaine introuvable." });
+    return;
+  }
   await db
     .update(domainsTable)
     .set({ whoisPrivacy: body.data.enabled })
     .where(eq(domainsTable.id, params.data.domainId));
-  const domain = await getDomainWithRecords(params.data.domainId);
+  const domain = await getDomainWithRecords(params.data.domainId, getUserId(req));
   if (!domain) {
     res.status(404).json({ error: "Domaine introuvable." });
     return;
@@ -160,6 +179,14 @@ router.get("/domains/:domainId/dns", async (req, res): Promise<void> => {
   const params = ListDnsRecordsParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [ownedDomain] = await db
+    .select({ id: domainsTable.id })
+    .from(domainsTable)
+    .where(and(eq(domainsTable.id, params.data.domainId), eq(domainsTable.userId, getUserId(req))));
+  if (!ownedDomain) {
+    res.status(404).json({ error: "Domaine introuvable." });
     return;
   }
   const records = await db
@@ -180,7 +207,7 @@ router.post("/domains/:domainId/dns", async (req, res): Promise<void> => {
   const [domain] = await db
     .select({ id: domainsTable.id })
     .from(domainsTable)
-    .where(eq(domainsTable.id, params.data.domainId));
+    .where(and(eq(domainsTable.id, params.data.domainId), eq(domainsTable.userId, getUserId(req))));
   if (!domain) {
     res.status(404).json({ error: "Domaine introuvable." });
     return;
@@ -197,6 +224,14 @@ router.delete("/domains/:domainId/dns/:recordId", async (req, res): Promise<void
   const params = DeleteDnsRecordParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [ownedDomain] = await db
+    .select({ id: domainsTable.id })
+    .from(domainsTable)
+    .where(and(eq(domainsTable.id, params.data.domainId), eq(domainsTable.userId, getUserId(req))));
+  if (!ownedDomain) {
+    res.status(404).json({ error: "Domaine introuvable." });
     return;
   }
   const deleted = await db

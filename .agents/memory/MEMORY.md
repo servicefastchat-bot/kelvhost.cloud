@@ -1,2 +1,3 @@
 - [Paiement Kelvhost](whop-checkout.md) — Whop reste la source de vérité : ne jamais activer un domaine depuis le seul retour navigateur.
 - [Artefacts Vite](vite-artifact-env.md) — Les builds locaux d’un artefact web doivent fournir PORT et BASE_PATH ; le workflow géré les injecte automatiquement.
+- [Portée auth Express](route-auth-scope.md) — Les protections doivent être limitées aux préfixes privés pour ne pas contaminer les routes publiques suivantes.
