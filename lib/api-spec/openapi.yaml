@@ -22,6 +22,8 @@ tags:
     description: Customer invoices
   - name: admin
     description: Administrator dashboard
+  - name: account
+    description: Customer account and billing preferences
 paths:
   /healthz:
     get:
@@ -338,6 +340,35 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Invoice"
+  /account/billing:
+    get:
+      operationId: getBillingCoordinates
+      tags: [account]
+      summary: Get customer billing coordinates
+      responses:
+        "200":
+          description: Customer billing coordinates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingCoordinates"
+    patch:
+      operationId: updateBillingCoordinates
+      tags: [account]
+      summary: Update customer billing coordinates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillingCoordinatesInput"
+      responses:
+        "200":
+          description: Updated customer billing coordinates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingCoordinates"
   /invoices/{invoiceId}.pdf:
     get:
       operationId: downloadInvoicePdf
@@ -578,6 +609,26 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CheckoutItem"
+    BillingCoordinates:
+      type: object
+      required: [company, address, postalCode, city, country, vatNumber]
+      properties:
+        company: { type: string }
+        address: { type: string }
+        postalCode: { type: string }
+        city: { type: string }
+        country: { type: string }
+        vatNumber: { type: string }
+    BillingCoordinatesInput:
+      type: object
+      required: [company, address, postalCode, city, country, vatNumber]
+      properties:
+        company: { type: string, maxLength: 160 }
+        address: { type: string, maxLength: 240 }
+        postalCode: { type: string, maxLength: 32 }
+        city: { type: string, maxLength: 120 }
+        country: { type: string, minLength: 2, maxLength: 80 }
+        vatNumber: { type: string, maxLength: 64 }
     AdminStats:
       type: object
       required: [domains, services, ticketsOpen, revenue]

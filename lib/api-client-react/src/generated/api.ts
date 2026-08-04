@@ -21,6 +21,8 @@ import type {
 
 import type {
   AdminOverview,
+  BillingCoordinates,
+  BillingCoordinatesInput,
   CheckoutInput,
   CheckoutSession,
   CheckoutStatus,
@@ -1349,6 +1351,154 @@ export function useListInvoices<TData = Awaited<ReturnType<typeof listInvoices>>
 
 
 
+
+export const getGetBillingCoordinatesUrl = () => {
+
+
+
+
+  return `/api/account/billing`
+}
+
+/**
+ * @summary Get customer billing coordinates
+ */
+export const getBillingCoordinates = async ( options?: Parameters<typeof customFetch>[1]): Promise<BillingCoordinates> => {
+
+  return customFetch<BillingCoordinates>(getGetBillingCoordinatesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBillingCoordinatesQueryKey = () => {
+    return [
+    `/api/account/billing`
+    ] as const;
+    }
+
+
+export const getGetBillingCoordinatesQueryOptions = <TData = Awaited<ReturnType<typeof getBillingCoordinates>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBillingCoordinates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBillingCoordinatesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBillingCoordinates>>> = ({ signal }) => getBillingCoordinates({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBillingCoordinates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetBillingCoordinatesQueryResult = NonNullable<Awaited<ReturnType<typeof getBillingCoordinates>>>
+export type GetBillingCoordinatesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get customer billing coordinates
+ */
+
+export function useGetBillingCoordinates<TData = Awaited<ReturnType<typeof getBillingCoordinates>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBillingCoordinates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetBillingCoordinatesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateBillingCoordinatesUrl = () => {
+
+
+
+
+  return `/api/account/billing`
+}
+
+/**
+ * @summary Update customer billing coordinates
+ */
+export const updateBillingCoordinates = async (billingCoordinatesInput: BillingCoordinatesInput, options?: Parameters<typeof customFetch>[1]): Promise<BillingCoordinates> => {
+
+  return customFetch<BillingCoordinates>(getUpdateBillingCoordinatesUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(billingCoordinatesInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateBillingCoordinatesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateBillingCoordinates>>, TError,{data: BodyType<BillingCoordinatesInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateBillingCoordinates>>, TError,{data: BodyType<BillingCoordinatesInput>}, TContext> => {
+
+const mutationKey = ['updateBillingCoordinates'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateBillingCoordinates>>, {data: BodyType<BillingCoordinatesInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateBillingCoordinates(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateBillingCoordinatesMutationResult = NonNullable<Awaited<ReturnType<typeof updateBillingCoordinates>>>
+    export type UpdateBillingCoordinatesMutationBody = BodyType<BillingCoordinatesInput>
+    export type UpdateBillingCoordinatesMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update customer billing coordinates
+ */
+export const useUpdateBillingCoordinates = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateBillingCoordinates>>, TError,{data: BodyType<BillingCoordinatesInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateBillingCoordinates>>,
+        TError,
+        {data: BodyType<BillingCoordinatesInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateBillingCoordinatesMutationOptions(options));
+    }
 
 export const getDownloadInvoicePdfUrl = (invoiceId: number,) => {
 

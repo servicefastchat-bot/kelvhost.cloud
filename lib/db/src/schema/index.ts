@@ -20,3 +20,4 @@
 export * from "./domains";
 export * from "./hosting";
 export * from "./invoices";
+export * from "./profiles";

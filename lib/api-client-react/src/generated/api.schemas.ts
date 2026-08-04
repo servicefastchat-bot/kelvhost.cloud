@@ -216,6 +216,33 @@ export interface Invoice {
   items: CheckoutItem[];
 }
 
+export interface BillingCoordinates {
+  company: string;
+  address: string;
+  postalCode: string;
+  city: string;
+  country: string;
+  vatNumber: string;
+}
+
+export interface BillingCoordinatesInput {
+  /** @maxLength 160 */
+  company: string;
+  /** @maxLength 240 */
+  address: string;
+  /** @maxLength 32 */
+  postalCode: string;
+  /** @maxLength 120 */
+  city: string;
+  /**
+     * @minLength 2
+     * @maxLength 80
+     */
+  country: string;
+  /** @maxLength 64 */
+  vatNumber: string;
+}
+
 export interface AdminStats {
   domains: number;
   services: number;

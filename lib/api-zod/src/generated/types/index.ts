@@ -12,6 +12,8 @@ export * from './adminOverview';
 export * from './adminService';
 export * from './adminStats';
 export * from './adminTicket';
+export * from './billingCoordinates';
+export * from './billingCoordinatesInput';
 export * from './checkoutInput';
 export * from './checkoutItem';
 export * from './checkoutItemKind';

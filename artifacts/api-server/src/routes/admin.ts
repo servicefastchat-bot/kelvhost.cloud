@@ -12,9 +12,7 @@ import { getUserId, requireAdmin } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
 
-router.use(requireAdmin);
-
-router.get("/admin/overview", async (_req, res): Promise<void> => {
+router.get("/admin/overview", requireAdmin, async (_req, res): Promise<void> => {
   const [domains, services, tickets, invoices] = await Promise.all([
     db.select().from(domainsTable).orderBy(desc(domainsTable.id)),
     db.select().from(hostingServicesTable).orderBy(desc(hostingServicesTable.id)),
@@ -64,7 +62,7 @@ router.get("/admin/overview", async (_req, res): Promise<void> => {
   });
 });
 
-router.patch("/admin/tickets/:ticketId", async (req, res): Promise<void> => {
+router.patch("/admin/tickets/:ticketId", requireAdmin, async (req, res): Promise<void> => {
   const ticketId = Number(req.params.ticketId);
   const status = req.body?.status;
   if (!Number.isInteger(ticketId) || !["Ouvert", "En cours", "Résolu"].includes(status)) {

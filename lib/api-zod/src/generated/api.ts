@@ -371,6 +371,56 @@ export const ListInvoicesResponse = zod.array(ListInvoicesResponseItem)
 
 
 /**
+ * @summary Get customer billing coordinates
+ */
+export const GetBillingCoordinatesResponse = zod.object({
+  "company": zod.string(),
+  "address": zod.string(),
+  "postalCode": zod.string(),
+  "city": zod.string(),
+  "country": zod.string(),
+  "vatNumber": zod.string()
+})
+
+
+/**
+ * @summary Update customer billing coordinates
+ */
+export const updateBillingCoordinatesBodyCompanyMax = 160;
+
+export const updateBillingCoordinatesBodyAddressMax = 240;
+
+export const updateBillingCoordinatesBodyPostalCodeMax = 32;
+
+export const updateBillingCoordinatesBodyCityMax = 120;
+
+export const updateBillingCoordinatesBodyCountryMin = 2;
+export const updateBillingCoordinatesBodyCountryMax = 80;
+
+export const updateBillingCoordinatesBodyVatNumberMax = 64;
+
+
+
+export const UpdateBillingCoordinatesBody = zod.object({
+  "company": zod.string().max(updateBillingCoordinatesBodyCompanyMax),
+  "address": zod.string().max(updateBillingCoordinatesBodyAddressMax),
+  "postalCode": zod.string().max(updateBillingCoordinatesBodyPostalCodeMax),
+  "city": zod.string().max(updateBillingCoordinatesBodyCityMax),
+  "country": zod.string().min(updateBillingCoordinatesBodyCountryMin).max(updateBillingCoordinatesBodyCountryMax),
+  "vatNumber": zod.string().max(updateBillingCoordinatesBodyVatNumberMax)
+})
+
+export const UpdateBillingCoordinatesResponse = zod.object({
+  "company": zod.string(),
+  "address": zod.string(),
+  "postalCode": zod.string(),
+  "city": zod.string(),
+  "country": zod.string(),
+  "vatNumber": zod.string()
+})
+
+
+/**
  * @summary Download an invoice PDF
  */
 export const DownloadInvoicePdfParams = zod.object({

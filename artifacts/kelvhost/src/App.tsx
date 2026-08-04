@@ -7,6 +7,7 @@ import {
   CheckoutItemKind,
   DnsRecordInputType,
   getGetCheckoutStatusQueryKey,
+  getGetBillingCoordinatesQueryKey,
   getGetTicketQueryKey,
   downloadInvoicePdf,
   getListDnsRecordsQueryKey,
@@ -21,6 +22,7 @@ import {
   useCreateTicket,
   useCreateTicketMessage,
   useDeleteDnsRecord,
+  useGetBillingCoordinates,
   useGetCheckoutStatus,
   useGetTicket,
   useGetAdminOverview,
@@ -32,8 +34,8 @@ import {
   useListTickets,
   useSearchDomains,
   useUpdateDomainWhois,
+  useUpdateBillingCoordinates,
   useUpdateAdminTicket,
-  setAuthTokenGetter,
   setBaseUrl,
 } from '@workspace/api-client-react';
 import type {
@@ -45,6 +47,7 @@ import type {
   Ticket,
   TicketDetail,
   AdminOverview,
+  BillingCoordinates,
   Invoice,
 } from '@workspace/api-client-react';
 import {
@@ -54,18 +57,25 @@ import {
   ChevronRight,
   CircleAlert,
   CircleCheck,
+  Copy,
+  CreditCard,
   FileDown,
   Globe2,
   Headset,
+  Landmark,
   LockKeyhole,
+  LogOut,
   Menu,
   MessageCircle,
+  Pencil,
   Plus,
   RefreshCw,
+  Save,
   Search,
   Server,
   ShieldCheck,
   ShoppingBag,
+  UserRound,
   Trash2,
   X,
   Zap,
@@ -175,6 +185,56 @@ function Account() {
    return <main className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8 sm:py-14"><div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#2d816e]">Espace client</p><h1 className="mt-3 font-display text-4xl font-bold tracking-[-.065em] sm:text-5xl">Vos projets, au même endroit.</h1><p className="mt-3 max-w-[560px] text-[#707681]">Domaines, services actifs, factures et support : un aperçu net, sans jargon.</p></div><div className="flex flex-wrap gap-2"><Link href="/" className="inline-flex items-center gap-2 rounded-xl border border-[#cfc6b6] bg-[#fcf8f0] px-4 py-3 text-sm font-bold transition-colors hover:border-[#202a42]" data-testid="link-add-domain"><Plus className="h-4 w-4 text-[#ef7658]" /> Ajouter un domaine</Link><Link href="/hosting" className="inline-flex items-center gap-2 rounded-xl bg-[#202a42] px-4 py-3 text-sm font-bold text-[#f7f1e5] transition-colors hover:bg-[#ef7658] hover:text-[#202a42]" data-testid="link-add-hosting"><Server className="h-4 w-4 text-[#8bc8b4]" /> Ajouter un serveur</Link></div></div><section><div className="mb-5 flex items-end justify-between"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#8b8f96]">Vos domaines</p><h2 className="mt-2 font-display text-3xl font-bold tracking-[-.05em]">Une adresse, tous les réglages.</h2></div>{domains.length > 0 && <span className="font-mono-brand text-xs text-[#858a91]">{domains.length} domaine{domains.length > 1 ? 's' : ''}</span>}</div>{domainsQuery.isLoading && <div className="grid gap-4 lg:grid-cols-[.8fr_1.5fr]"><div className="h-80 animate-pulse rounded-[22px] bg-[#ece4d8]" /><div className="h-80 animate-pulse rounded-[22px] bg-[#ece4d8]" /></div>}{domainsQuery.isError && <ErrorState message="Votre espace domaines est momentanément indisponible." onRetry={() => domainsQuery.refetch()} />}{!domainsQuery.isLoading && !domainsQuery.isError && domains.length === 0 && <EmptyState icon={<Globe2 className="h-7 w-7" />} title="Votre carnet est encore vide" description="Recherchez votre premier domaine et donnez une adresse à votre projet." action={<Link href="/" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#202a42] px-4 py-3 text-sm font-bold text-[#f7f1e5]" data-testid="link-empty-search">Trouver mon domaine <ArrowRight className="h-4 w-4" /></Link>} />}{!domainsQuery.isLoading && !domainsQuery.isError && domains.length > 0 && <div className="grid items-start gap-5 lg:grid-cols-[.8fr_1.5fr]"><div className="space-y-3">{domains.map((domain) => <button key={domain.id} onClick={() => setSelectedId(domain.id)} className={cx('w-full rounded-[20px] border p-5 text-left transition-all', selected?.id === domain.id ? 'border-[#202a42] bg-[#202a42] text-[#f7f1e5] shadow-[6px_7px_0_hsl(15_82%_59%/.65)]' : 'border-[#ded6c8] bg-[#fcf8f0] hover:-translate-y-0.5 hover:border-[#bdb3a3]')} data-testid={`button-select-domain-${domain.id}`}><div className="flex items-center justify-between gap-3"><span className="truncate font-display text-lg font-bold">{domain.domain}</span><ChevronRight className={cx('h-4 w-4 shrink-0', selected?.id === domain.id ? 'text-[#ef7658]' : 'text-[#959aa1]')} /></div><div className={cx('mt-4 flex items-center justify-between text-xs', selected?.id === domain.id ? 'text-[#b9bdc6]' : 'text-[#848a93]')}><StatusPill status={domain.status} /><span>Expire le {formatDate(domain.expiresAt)}</span></div></button>)}</div>{selected && <DomainDetails domain={selected} />}</div>}</section><section className="mt-16"><SectionHeader eyebrow="Services actifs" title="L’infrastructure qui tourne déjà." count={services.length} countLabel="service" /><ServiceList query={servicesQuery} services={services} /></section><InvoiceSection query={invoicesQuery} /><section className="mt-16"><SectionHeader eyebrow="Support Kelvhost" title="Une question ? On la suit jusqu’au bout." count={tickets.length} countLabel="ticket" /><TicketCenter tickets={tickets} query={ticketsQuery} services={services} selectedTicketId={selectedTicketId} onSelect={setSelectedTicketId} /></section></main>;
 }
 
+const emptyBillingCoordinates: BillingCoordinates = { company: '', address: '', postalCode: '', city: '', country: 'France', vatNumber: '' };
+
+function ProfileArea() {
+  const { user } = useUser();
+  const { openUserProfile, signOut } = useClerk();
+  const client = useQueryClient();
+  const billingQuery = useGetBillingCoordinates();
+  const updateBilling = useUpdateBillingCoordinates();
+  const [editing, setEditing] = useState(false);
+  const [firstName, setFirstName] = useState(user?.firstName ?? '');
+  const [lastName, setLastName] = useState(user?.lastName ?? '');
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [billing, setBilling] = useState<BillingCoordinates>(emptyBillingCoordinates);
+  const [billingSaved, setBillingSaved] = useState(false);
+
+  useEffect(() => { setFirstName(user?.firstName ?? ''); setLastName(user?.lastName ?? ''); }, [user?.firstName, user?.lastName]);
+  useEffect(() => {
+    if (billingQuery.data) setBilling(billingQuery.data);
+  }, [billingQuery.data]);
+  const email = user?.primaryEmailAddress?.emailAddress ?? 'Adresse e-mail non renseignée';
+  const name = [firstName, lastName].filter(Boolean).join(' ') || 'Votre profil Kelvhost';
+  const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`.trim().toUpperCase() || email.charAt(0).toUpperCase();
+  const saveIdentity = async (event: FormEvent) => {
+    event.preventDefault(); setSaving(true); setSaved(false);
+    try { await user?.update({ firstName: firstName.trim() || undefined, lastName: lastName.trim() || undefined }); setEditing(false); setSaved(true); window.setTimeout(() => setSaved(false), 2400); } finally { setSaving(false); }
+  };
+  const copyEmail = async () => { await navigator.clipboard?.writeText(email); setCopied(true); window.setTimeout(() => setCopied(false), 1800); };
+  const saveBilling = (event: FormEvent) => {
+    event.preventDefault();
+    updateBilling.mutate({ data: billing }, {
+      onSuccess: (savedBilling) => {
+        setBilling(savedBilling);
+        void client.invalidateQueries({ queryKey: getGetBillingCoordinatesQueryKey() });
+        setBillingSaved(true);
+        window.setTimeout(() => setBillingSaved(false), 2400);
+      },
+    });
+  };
+  return <section className="mb-16" aria-labelledby="profile-area-title">
+    <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#ef7658]">Votre identité</p><h2 id="profile-area-title" className="mt-2 font-display text-3xl font-bold tracking-[-.055em]">Profil, facturation, sécurité.</h2></div><span className="flex items-center gap-2 text-xs font-semibold text-[#287563]"><span className="h-2 w-2 rounded-full bg-[#3a9c83]" /> Session sécurisée</span></div>
+    <div className="grid gap-5 lg:grid-cols-[.92fr_1.08fr]">
+      <div className="overflow-hidden rounded-[24px] bg-[#202a42] text-[#f7f1e5] shadow-[8px_8px_0_hsl(15_82%_59%/.72)]"><div className="flex items-start justify-between border-b border-[#414961] p-6 sm:p-7"><div><p className="font-mono-brand text-[10px] uppercase tracking-[.18em] text-[#8bc8b4]">Compte Kelvhost</p><div className="mt-7 flex items-center gap-4"><button type="button" onClick={() => openUserProfile()} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[20px] bg-[#ef7658] font-display text-2xl font-bold text-[#202a42]" aria-label="Modifier la photo de profil" data-testid="button-edit-profile-photo">{user?.imageUrl ? <img src={user.imageUrl} alt="" className="h-full w-full object-cover" /> : initials}<span className="absolute bottom-1 right-1 rounded-full bg-[#f7f1e5] p-1 text-[#202a42]"><Pencil className="h-3 w-3" /></span></button><div className="min-w-0"><h3 className="truncate font-display text-2xl font-bold tracking-[-.05em]">{name}</h3><p className="mt-1 truncate text-sm text-[#b9bdc6]">{email}</p></div></div></div><UserRound className="h-5 w-5 text-[#f3c780]" /></div>{editing ? <form onSubmit={saveIdentity} className="space-y-3 p-6 sm:p-7" data-testid="form-profile-identity"><div className="grid gap-3 sm:grid-cols-2"><label className="text-xs font-semibold text-[#b9bdc6]">Prénom<input value={firstName} onChange={(event) => setFirstName(event.target.value)} className="mt-2 w-full rounded-xl border border-[#596279] bg-[#2d3854] px-3 py-2.5 text-sm text-[#f7f1e5] outline-none focus:border-[#ef7658]" data-testid="input-profile-first-name" /></label><label className="text-xs font-semibold text-[#b9bdc6]">Nom<input value={lastName} onChange={(event) => setLastName(event.target.value)} className="mt-2 w-full rounded-xl border border-[#596279] bg-[#2d3854] px-3 py-2.5 text-sm text-[#f7f1e5] outline-none focus:border-[#ef7658]" data-testid="input-profile-last-name" /></label></div><div className="flex gap-2 pt-2"><button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-[#ef7658] px-3.5 py-2.5 text-sm font-bold text-[#202a42] disabled:opacity-60" data-testid="button-save-profile-identity">{saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Enregistrer</button><button type="button" onClick={() => setEditing(false)} className="rounded-xl px-3.5 py-2.5 text-sm font-bold text-[#b9bdc6] hover:bg-[#2d3854]" data-testid="button-cancel-profile-identity">Annuler</button></div></form> : <div className="space-y-4 p-6 sm:p-7"><div className="flex items-center justify-between gap-4 rounded-2xl bg-[#2d3854] p-4"><div className="min-w-0"><p className="font-mono-brand text-[10px] uppercase tracking-[.14em] text-[#8bc8b4]">E-mail de connexion</p><p className="mt-2 truncate text-sm font-semibold">{email}</p></div><button type="button" onClick={() => void copyEmail()} className="shrink-0 rounded-lg p-2 text-[#b9bdc6] hover:bg-[#414961] hover:text-[#f7f1e5]" aria-label="Copier l’adresse e-mail" data-testid="button-copy-profile-email">{copied ? <Check className="h-4 w-4 text-[#8bc8b4]" /> : <Copy className="h-4 w-4" />}</button></div><div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#414961] pt-4"><p className="text-xs leading-5 text-[#b9bdc6]">{saved ? 'Votre identité a été mise à jour.' : 'Nom et prénom visibles sur votre espace client.'}</p><button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-2 rounded-xl bg-[#f7f1e5] px-3.5 py-2.5 text-sm font-bold text-[#202a42] hover:bg-[#f3c780]" data-testid="button-edit-profile-identity"><Pencil className="h-4 w-4" /> Modifier</button></div></div>}</div>
+      <div className="rounded-[24px] border border-[#ded6c8] bg-[#fcf8f0] p-6 sm:p-7"><div className="flex items-start justify-between gap-4"><div><p className="font-mono-brand text-[10px] uppercase tracking-[.18em] text-[#2d816e]">Accès et sécurité</p><h3 className="mt-2 font-display text-2xl font-bold tracking-[-.05em]">Gardez le contrôle.</h3><p className="mt-2 max-w-[430px] text-sm leading-6 text-[#707681]">Les réglages sensibles de votre compte sont gérés par Clerk, sans mot de passe conservé par Kelvhost.</p></div><div className="rounded-2xl bg-[#d9eee7] p-3 text-[#287563]"><ShieldCheck className="h-6 w-6" /></div></div><div className="mt-6 grid gap-3 sm:grid-cols-2"><button type="button" onClick={() => openUserProfile()} className="flex items-center justify-between gap-3 rounded-2xl border border-[#ded6c8] bg-[#f0e8da] p-4 text-left transition-colors hover:border-[#bdb3a3] hover:bg-[#f7f1e5]" data-testid="button-open-account-settings"><span><span className="block text-sm font-bold">Réglages du compte</span><span className="mt-1 block text-xs text-[#777d87]">E-mail et accès</span></span><Pencil className="h-4 w-4 text-[#ef7658]" /></button><button type="button" onClick={() => signOut({ redirectUrl: basePath || '/' })} className="flex items-center justify-between gap-3 rounded-2xl border border-[#edc4b8] bg-[#f8dfd7]/60 p-4 text-left hover:bg-[#f8dfd7]" data-testid="button-profile-sign-out"><span><span className="block text-sm font-bold text-[#a14b39]">Se déconnecter</span><span className="mt-1 block text-xs text-[#a56b5c]">Fermer cette session</span></span><LogOut className="h-4 w-4 text-[#b44e37]" /></button></div><div className="mt-5 flex items-start gap-3 border-t border-[#ded6c8] pt-5 text-xs leading-5 text-[#777d87]"><LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-[#2d816e]" /><p>Votre session est chiffrée. Kelvhost ne vous demandera jamais votre mot de passe par e-mail.</p></div></div>
+    </div>
+    <div className="mt-5 grid gap-5 lg:grid-cols-[1.08fr_.92fr]"><form onSubmit={saveBilling} className="rounded-[24px] border border-[#ded6c8] bg-[#fcf8f0] p-6 sm:p-7" data-testid="form-billing-coordinates"><div className="flex items-start justify-between gap-4"><div><p className="font-mono-brand text-[10px] uppercase tracking-[.18em] text-[#8b8f96]">Coordonnées de facturation</p><h3 className="mt-2 font-display text-2xl font-bold tracking-[-.05em]">Une facture à votre nom.</h3></div><Landmark className="h-5 w-5 text-[#ef7658]" /></div><div className="mt-6 grid gap-3 sm:grid-cols-2"><label className="text-xs font-semibold text-[#626873] sm:col-span-2">Entreprise ou nom complet<input value={billing.company} onChange={(event) => setBilling({ ...billing, company: event.target.value })} placeholder="Ex. Atelier Lune" className="mt-2 w-full rounded-xl border border-[#cfc6b6] bg-[#f7f1e5] px-3.5 py-3 text-sm outline-none focus:border-[#ef7658]" data-testid="input-billing-company" /></label><label className="text-xs font-semibold text-[#626873] sm:col-span-2">Adresse<input value={billing.address} onChange={(event) => setBilling({ ...billing, address: event.target.value })} placeholder="12 rue des Fleurs" className="mt-2 w-full rounded-xl border border-[#cfc6b6] bg-[#f7f1e5] px-3.5 py-3 text-sm outline-none focus:border-[#ef7658]" data-testid="input-billing-address" /></label><label className="text-xs font-semibold text-[#626873]">Code postal<input value={billing.postalCode} onChange={(event) => setBilling({ ...billing, postalCode: event.target.value })} placeholder="69001" className="mt-2 w-full rounded-xl border border-[#cfc6b6] bg-[#f7f1e5] px-3.5 py-3 text-sm outline-none focus:border-[#ef7658]" data-testid="input-billing-postal-code" /></label><label className="text-xs font-semibold text-[#626873]">Ville<input value={billing.city} onChange={(event) => setBilling({ ...billing, city: event.target.value })} placeholder="Lyon" className="mt-2 w-full rounded-xl border border-[#cfc6b6] bg-[#f7f1e5] px-3.5 py-3 text-sm outline-none focus:border-[#ef7658]" data-testid="input-billing-city" /></label><label className="text-xs font-semibold text-[#626873]">Pays<select value={billing.country} onChange={(event) => setBilling({ ...billing, country: event.target.value })} className="mt-2 w-full rounded-xl border border-[#cfc6b6] bg-[#f7f1e5] px-3.5 py-3 text-sm font-semibold outline-none focus:border-[#ef7658]" data-testid="select-billing-country"><option>France</option><option>Belgique</option><option>Suisse</option><option>Luxembourg</option><option>Autre</option></select></label><label className="text-xs font-semibold text-[#626873]">N° de TVA <span className="font-normal text-[#969aa1]">(facultatif)</span><input value={billing.vatNumber} onChange={(event) => setBilling({ ...billing, vatNumber: event.target.value })} placeholder="FR 12 345678901" className="mt-2 w-full rounded-xl border border-[#cfc6b6] bg-[#f7f1e5] px-3.5 py-3 text-sm outline-none focus:border-[#ef7658]" data-testid="input-billing-vat" /></label></div><div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#ded6c8] pt-5"><p className="text-xs text-[#858a91]">{billingSaved ? 'Coordonnées enregistrées sur cet appareil.' : 'Ces préférences restent modifiables à tout moment.'}</p><button type="submit" className="inline-flex items-center gap-2 rounded-xl bg-[#202a42] px-4 py-3 text-sm font-bold text-[#f7f1e5] hover:bg-[#ef7658] hover:text-[#202a42]" data-testid="button-save-billing"><Save className="h-4 w-4" /> Enregistrer</button></div></form><div className="rounded-[24px] bg-[#f3c780] p-6 text-[#202a42] sm:p-7"><div className="flex items-start justify-between gap-4"><div><p className="font-mono-brand text-[10px] uppercase tracking-[.18em] text-[#76552c]">Paiement sécurisé</p><h3 className="mt-2 max-w-[330px] font-display text-3xl font-bold leading-[.96] tracking-[-.06em]">Vos coordonnées bancaires ne transitent pas ici.</h3></div><CreditCard className="h-6 w-6 text-[#76552c]" /></div><p className="mt-6 max-w-[390px] text-sm leading-6 text-[#76552c]">Au moment du paiement, vous êtes redirigé vers Whop, notre prestataire sécurisé. Kelvhost reçoit uniquement la confirmation de votre commande.</p><div className="mt-8 space-y-3 border-t border-[#d9aa63] pt-5 text-sm font-semibold"><div className="flex items-center gap-2"><Check className="h-4 w-4" /> Paiement chiffré par Whop</div><div className="flex items-center gap-2"><Check className="h-4 w-4" /> Aucune carte enregistrée chez Kelvhost</div><div className="flex items-center gap-2"><Check className="h-4 w-4" /> Facture disponible dans cet espace</div></div></div></div>
+  </section>;
+}
+
 function InvoiceSection({ query }: { query: ReturnType<typeof useListInvoices> }) {
   const [downloading, setDownloading] = useState<number | null>(null);
   const download = async (invoiceId: number, invoiceNumber: string) => {
@@ -229,7 +289,7 @@ function ProtectedAdmin() {
 }
 
 function SectionHeader({ eyebrow, title, count, countLabel }: { eyebrow: string; title: string; count: number; countLabel: string }) {
-  return <div className="mb-5 flex items-end justify-between gap-4"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#8b8f96]">{eyebrow}</p><h2 className="mt-2 font-display text-3xl font-bold tracking-[-.05em]">{title}</h2></div><span className="shrink-0 font-mono-brand text-xs text-[#858a91]">{count} {countLabel}{count > 1 ? 's' : ''}</span></div>;
+  return <>{eyebrow === 'Services actifs' && <ProfileArea />}<div className="mb-5 flex items-end justify-between gap-4"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#8b8f96]">{eyebrow}</p><h2 className="mt-2 font-display text-3xl font-bold tracking-[-.05em]">{title}</h2></div><span className="shrink-0 font-mono-brand text-xs text-[#858a91]">{count} {countLabel}{count > 1 ? 's' : ''}</span></div></>;
 }
 
 function ServiceList({ query, services }: { query: ReturnType<typeof useListHostingServices>; services: HostingService[] }) {
@@ -421,21 +481,6 @@ function ClerkQueryClientCacheInvalidator() {
   return null;
 }
 
-function RemoteApiAuthBridge() {
-  const { getToken } = useAuth();
-
-  useEffect(() => {
-    if (!apiBaseUrl) {
-      setAuthTokenGetter(null);
-      return;
-    }
-    setAuthTokenGetter(getToken);
-    return () => setAuthTokenGetter(null);
-  }, [getToken]);
-
-  return null;
-}
-
 function ClerkProviderWithRoutes() {
   const [, setLocation] = useLocation();
 
@@ -449,9 +494,8 @@ function ClerkProviderWithRoutes() {
     routerPush={(to) => setLocation(stripBase(to))}
     routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
   >
-    <ClerkQueryClientCacheInvalidator />
-    <RemoteApiAuthBridge />
     <QueryClientProvider client={queryClient}>
+      <ClerkQueryClientCacheInvalidator />
       <TooltipProvider><Router /><Toaster /></TooltipProvider>
     </QueryClientProvider>
   </ClerkProvider>;
