@@ -47,7 +47,7 @@ router.post("/checkout", async (req, res): Promise<void> => {
       plan_type: "one_time",
       initial_price: total,
       currency: "eur",
-      title: "Kelvhost — Enregistrement de domaine",
+      title: "Kelvhost — Domaine",
       description: domains.map((item) => `${item.domain} (${item.years} an${item.years > 1 ? "s" : ""})`).join(", "),
       unlimited_stock: true,
       force_create_new_plan: true,
