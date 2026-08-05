@@ -58,12 +58,19 @@ Pour le déploiement Vercel, consultez
 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Pour une migration vers Laravel,
 consultez [`docs/LARAVEL_MIGRATION.md`](docs/LARAVEL_MIGRATION.md).
 
-### Vercel en version simple
+### Vercel sans réglages manuels
 
-Le projet Vercel du frontend doit utiliser la racine du dépôt (`/`), pas
-`artifacts/api-server`. La configuration `vercel.json` construit alors
-`artifacts/kelvhost/dist/public`. L’API Express reste un service séparé et son
-URL doit être renseignée dans `API_ORIGIN`.
+Le dépôt contient maintenant une configuration Vercel à chaque niveau :
+
+- `vercel.json` à la racine pour le frontend depuis `/` ;
+- `artifacts/kelvhost/vercel.json` si le projet Vercel utilise
+  `artifacts/kelvhost` comme Root Directory ;
+- `artifacts/api-server/vercel.json` et `artifacts/api-server/api/index.ts`
+  si le projet Vercel utilise `artifacts/api-server` comme Root Directory.
+
+Ainsi, Vercel ne traite plus l’API Express comme un site statique et ne
+cherche plus un dossier `public` inexistant. Le projet frontend et l’API
+restent deux déploiements distincts.
 
 Dans les réglages du projet Vercel, utilisez donc :
 
@@ -72,14 +79,9 @@ Dans les réglages du projet Vercel, utilisez donc :
 - **Output Directory** : `public` ;
 - **Framework Preset** : `Other` ou configuration définie par `vercel.json`.
 
-Si le Root Directory est `artifacts/kelvhost`, Vercel ne lit pas la
-configuration racine du monorepo. Remettez impérativement le Root Directory à
-`/` : la configuration racine construit le package frontend puis crée
-explicitement `public/`, ce qui évite l’erreur « No Output Directory named
-public ».
-
-Ne choisissez jamais `artifacts/api-server` comme Root Directory pour le
-frontend : ce dossier contient uniquement l’API Express.
+Si un ancien projet Vercel pointe encore sur `artifacts/api-server`, un simple
+redeploy depuis la branche `main` récupère sa configuration locale et le
+déploie comme fonction Node, sans dossier de sortie statique.
 
 ## Sécurité
 
