@@ -12,3 +12,4 @@
 - [E-mails Kelvhost](kelvhost-email-auth.md) — Clerk gère les e-mails d’authentification ; les e-mails métier restent conditionnés à un fournisseur transactionnel connecté.
 - [Logos de paiement Whop](whop-payment-logos.md) — Les logos rassurent, mais Whop reste l’autorité pour les méthodes finales disponibles au checkout.
 - [Proxy Vercel Laravel](vercel-laravel-proxy.md) — Avec Vercel + API Laravel, les routes métier passent par API_ORIGIN et /api/__clerk reste un proxy Clerk Vercel first-party.
+- [Variables Replit et .replit](replit-env-file-sync.md) — Les variables d’environnement gérées peuvent réécrire .replit localement ; vérifier le diff avant tout commit public.
