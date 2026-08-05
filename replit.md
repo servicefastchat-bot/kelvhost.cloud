@@ -47,7 +47,7 @@ L’administrateur actuel est `kyliansantos1318@gmail.com`. Son mot de passe est
 ## Gotchas
 
 - Les builds Vite manuels nécessitent `PORT` et `BASE_PATH`.
-- En déploiement séparé, définir `VITE_API_URL`, `VITE_CLERK_PROXY_URL`, `PUBLIC_APP_URL` et `CORS_ORIGINS`.
+- Pour Vercel + API Laravel séparée, définir `API_ORIGIN` côté Vercel et laisser `VITE_API_URL` vide afin d’utiliser le proxy `/api` first-party ; définir `VITE_CLERK_PROXY_URL` vers `/api/__clerk` et `CLERK_SECRET_KEY` côté serveur. Pour un accès API direct, utiliser `VITE_API_URL`, `PUBLIC_APP_URL` et `CORS_ORIGINS`.
 - Ne jamais afficher ni stocker de secrets dans le dépôt.
 
 ## Pointers

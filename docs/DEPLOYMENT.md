@@ -9,7 +9,7 @@ Cette séparation permet d’utiliser Vercel pour le frontend et Laravel, un VPS
 
 ## Option Vercel
 
-Le dépôt contient déjà `vercel.json`. Il publie le frontend statique avec :
+Le dépôt contient `vercel.json` et `api/[...path].ts`. Vercel publie le frontend statique et relaie les appels `/api/*` vers l’API configurée côté serveur. Ce proxy est important lorsque le frontend et l’API sont sur des domaines différents : il conserve les cookies Clerk côté navigateur et évite de dépendre d’un cookie cross-domain.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -22,18 +22,21 @@ Variables Vercel à renseigner :
 
 ```text
 VITE_CLERK_PUBLISHABLE_KEY
-VITE_CLERK_PROXY_URL       # URL de l’API + /api/__clerk si l’API est séparée
-VITE_API_URL               # URL HTTPS de l’API, sans slash final
+VITE_CLERK_PROXY_URL       # URL publique du frontend + /api/__clerk
+API_ORIGIN                 # URL HTTPS de l’API Laravel, Express ou VPS, sans slash final
+CLERK_SECRET_KEY            # secret serveur Vercel, jamais préfixé par VITE_
 ```
 
 Exemple :
 
 ```text
-VITE_API_URL=https://api.example.com
-VITE_CLERK_PROXY_URL=https://api.example.com/api/__clerk
+API_ORIGIN=https://api.example.com
+VITE_CLERK_PROXY_URL=https://app.example.com/api/__clerk
 ```
 
-Quand `VITE_API_URL` est défini, le frontend envoie automatiquement le jeton Clerk à l’API distante. Quand il est vide, les appels restent relatifs à `/api`, ce qui convient à un reverse proxy ou à un déploiement sur le même domaine.
+En production Vercel, laissez `VITE_API_URL` vide : le client utilise les routes relatives `/api`. Le handler `api/[...path].ts` relaie les routes métier vers `API_ORIGIN` et traite séparément `/api/__clerk` vers Clerk avec `CLERK_SECRET_KEY`. Il transmet les cookies Clerk, les en-têtes d’autorisation éventuels, les corps JSON, les réponses PDF et les en-têtes `Set-Cookie`.
+
+`VITE_API_URL` reste disponible pour un déploiement direct ou un reverse proxy déjà configuré, mais il doit alors pointer vers une API qui accepte réellement le mode d’authentification choisi. Pour le couple Vercel + Laravel, préférez `API_ORIGIN` et les routes relatives.
 
 ## API séparée
 
@@ -64,7 +67,8 @@ Sur Replit, l’API peut utiliser le connecteur Whop déjà installé. Sur Larav
 
 Deux chemins sont supportés :
 
-1. **Laravel comme hébergeur du frontend** : construire `artifacts/kelvhost`, copier `dist/public` dans `public/`, configurer le fallback SPA vers `index.html`, et définir `VITE_API_URL` vers l’API Express ou Laravel.
-2. **Laravel comme remplacement de l’API** : suivre `docs/LARAVEL_MIGRATION.md`. Le fichier source est `lib/api-spec/openapi.yaml`, ce qui permet de recréer les contrôleurs, validateurs, ressources JSON et middleware d’autorisation sans changer le frontend.
+1. **Laravel comme hébergeur du frontend** : construire `artifacts/kelvhost`, copier `dist/public` dans `public/`, configurer le fallback SPA vers `index.html`, et garder l’API sous `/api` ou définir `VITE_API_URL` avant le build.
+2. **Laravel comme remplacement de l’API derrière Vercel** : définir `API_ORIGIN=https://api.example.com` dans Vercel, garder `VITE_API_URL` vide et suivre `docs/LARAVEL_MIGRATION.md`. Le fichier source est `lib/api-spec/openapi.yaml`, ce qui permet de recréer les contrôleurs, validateurs, ressources JSON et middleware d’autorisation sans changer le frontend.
+3. **Déploiement direct Laravel + Vite** : utiliser le même domaine pour le frontend et `/api`, afin que les cookies Clerk restent first-party. Si l’API est sur un autre domaine, configurer explicitement le proxy Clerk et le CORS avant de définir `VITE_API_URL`.
 
 Laravel ne doit pas recevoir les secrets Whop ou Clerk dans le code frontend. Ils restent dans les variables d’environnement du serveur.
