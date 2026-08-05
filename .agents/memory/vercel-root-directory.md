@@ -15,6 +15,6 @@ cherchant un dossier `public` après le build.
 **How to apply:** Quand plusieurs projets Vercel existent, vérifier le dépôt,
 la branche et le Root Directory du projet avant d’analyser le build. Garder les
 configurations locales synchronisées avec les commandes et sorties propres à
-chaque artefact. Dans les entrées serverless TypeScript Vercel, utiliser les
-extensions `.js` dans les imports relatifs, même si les fichiers source sont
-`.ts`, car le compilateur Vercel peut utiliser `node16` ou `nodenext`.
+chaque artefact. L’entrée serverless API reste en JavaScript et charge le
+bundle esbuild généré dans `dist`, afin d’éviter que le compilateur TypeScript
+de Vercel tente d’émettre les imports internes du monorepo.
