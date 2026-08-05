@@ -69,6 +69,7 @@ import {
   Landmark,
   LockKeyhole,
   LogOut,
+  MailCheck,
   Menu,
   MessageCircle,
   Pencil,
@@ -580,8 +581,12 @@ const clerkAppearance = {
     footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
     headerTitle: 'text-[#202a42] font-display',
     headerSubtitle: 'text-[#6c727d]',
+    logoBox: 'mb-2',
+    logoImage: 'max-h-12',
     socialButtonsBlockButtonText: 'text-[#202a42]',
+    socialButtonsBlockButton: 'border-[#cfc6b6] bg-[#fcf8f0] hover:bg-[#f0e8da]',
     formFieldLabel: 'text-[#202a42]',
+    identityPreviewEditButton: 'text-[#b44e37] font-semibold',
     footerActionLink: 'text-[#b44e37] font-semibold',
     footerActionText: 'text-[#6c727d]',
     dividerText: 'text-[#6c727d]',
@@ -598,12 +603,33 @@ const clerkAppearance = {
   },
 };
 
+function AuthPageShell({ mode, children }: { mode: 'sign-in' | 'sign-up'; children: ReactNode }) {
+  const isSignIn = mode === 'sign-in';
+  return <main className="kh-auth-page">
+    <div className="kh-auth-layout">
+      <section className="kh-auth-intro" aria-labelledby="auth-intro-title">
+        <div className="kh-auth-intro-top"><span className="kh-sidebar-mark">K</span><span className="kh-auth-kicker">Kelvhost · Accès sécurisé</span></div>
+        <div>
+          <p className="kh-eyebrow"><span className="kh-eyebrow-dot" />{isSignIn ? 'Bon retour' : 'Bienvenue chez Kelvhost'}</p>
+          <h1 id="auth-intro-title">{isSignIn ? 'Retrouvez votre infrastructure.' : 'Créez votre espace client.'}</h1>
+          <p>{isSignIn ? 'Connectez-vous pour retrouver vos domaines, services, factures et conversations support.' : 'Un seul compte pour commander vos domaines, piloter vos serveurs et suivre vos demandes.'}</p>
+        </div>
+        <div className="kh-auth-promises">
+          <div><span className="kh-auth-promise-icon"><MailCheck className="h-4 w-4" /></span><span><strong>E-mail vérifié</strong><small>Votre adresse confirme l’accès à votre compte.</small></span></div>
+          <div><span className="kh-auth-promise-icon"><LockKeyhole className="h-4 w-4" /></span><span><strong>Accès protégé</strong><small>Les mots de passe sont gérés par Clerk, jamais par Kelvhost.</small></span></div>
+        </div>
+      </section>
+      <section className="kh-auth-card">{children}<p className="kh-auth-footnote">Besoin d’aide ? <a href={discordUrl} target="_blank" rel="noreferrer">Rejoindre le support Discord</a></p></section>
+    </div>
+  </main>;
+}
+
 function SignInPage() {
-  return <main className="flex min-h-[calc(100dvh-76px)] items-center justify-center bg-[#f7f1e5] px-5 py-12"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} fallbackRedirectUrl={`${basePath}/account`} appearance={clerkAppearance} /></main>;
+  return <AuthPageShell mode="sign-in"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} fallbackRedirectUrl={`${basePath}/account`} appearance={clerkAppearance} /></AuthPageShell>;
 }
 
 function SignUpPage() {
-  return <main className="flex min-h-[calc(100dvh-76px)] items-center justify-center bg-[#f7f1e5] px-5 py-12"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} fallbackRedirectUrl={`${basePath}/account`} appearance={clerkAppearance} /></main>;
+  return <AuthPageShell mode="sign-up"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} fallbackRedirectUrl={`${basePath}/account`} appearance={clerkAppearance} /></AuthPageShell>;
 }
 
 function stripBase(path: string) {
