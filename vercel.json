@@ -1,7 +1,7 @@
 {
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "PORT=4173 BASE_PATH=/ pnpm --filter @workspace/kelvhost run build",
-  "outputDirectory": "artifacts/kelvhost/dist/public",
+  "buildCommand": "PORT=4173 BASE_PATH=/ pnpm --filter @workspace/kelvhost run build && rm -rf public && cp -R artifacts/kelvhost/dist/public public",
+  "outputDirectory": "public",
   "framework": null,
   "rewrites": [
     {

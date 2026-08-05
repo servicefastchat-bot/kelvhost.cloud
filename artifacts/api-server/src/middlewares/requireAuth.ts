@@ -103,16 +103,16 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
     return;
   }
   try {
-    const adminUser = await findUserByEmail(configuredEmail);
-    const sessionIdentityMatches = adminUser
-      ? getClerkIdentityCandidates(req).includes(adminUser.id)
-      : false;
-    if (!sessionIdentityMatches) {
+    const sessionUser = await getClerkUserForAdmin(userId);
+    const sessionEmailMatches = getPrimaryEmail(sessionUser) === configuredEmail;
+    const sessionIdentityMatches = getClerkIdentityCandidates(req).includes(sessionUser.id);
+    if (!sessionEmailMatches || !sessionIdentityMatches) {
       logger.warn(
         {
           reason: "primary_email_mismatch",
           configuredEmailPresent: true,
-          adminUserFound: Boolean(adminUser),
+          adminUserFound: true,
+          sessionEmailMatches,
         },
         "Admin identity rejected",
       );
