@@ -90,6 +90,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type R
 import { Link, Redirect, Route, Router as WouterRouter, Switch, useLocation, useParams } from 'wouter';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { useToast } from '@/hooks/use-toast';
 import NotFound from '@/pages/not-found';
 import { AdminStoreSettings } from '@/components/AdminStoreSettings';
 
@@ -375,6 +376,7 @@ function ProtectedProfile() {
 function AdminPage() {
   const query = useGetAdminOverview();
   const client = useQueryClient();
+  const { toast } = useToast();
   const updateTicket = useUpdateAdminTicket();
   const deliverService = useDeliverAdminService();
   const updateService = useUpdateAdminService();
@@ -393,7 +395,13 @@ function AdminPage() {
     return <main className="mx-auto max-w-[720px] px-5 py-20"><ErrorState message={apiError?.data?.error ?? "Accès administrateur refusé ou indisponible."} onRetry={() => query.refetch()} /></main>;
   }
   const setStatus = (ticketId: number, status: 'Ouvert' | 'En cours' | 'Résolu') => {
-    updateTicket.mutate({ ticketId, data: { status } }, { onSuccess: () => { void client.invalidateQueries({ queryKey: query.queryKey }); } });
+    updateTicket.mutate({ ticketId, data: { status } }, {
+      onSuccess: () => {
+        void client.invalidateQueries({ queryKey: query.queryKey });
+        toast({ title: 'Ticket mis à jour', description: `Le ticket #${ticketId} est maintenant « ${status} ».` });
+      },
+      onError: () => toast({ title: 'Mise à jour impossible', description: 'Le statut du ticket n’a pas pu être enregistré.', variant: 'destructive' }),
+    });
   };
   const refresh = () => void client.invalidateQueries({ queryKey: query.queryKey });
   const filteredCustomers = overview.customers.filter((customer) => `${customer.name} ${customer.email} ${customer.id}`.toLowerCase().includes(customerSearch.toLowerCase()));
@@ -401,11 +409,36 @@ function AdminPage() {
   const deliver = (event: FormEvent) => {
     event.preventDefault();
     if (!selectedCustomer || !selectedProduct) return;
-    deliverService.mutate({ data: { userId: selectedCustomer, productId: selectedProduct, status: deliveryStatus } }, { onSuccess: () => { setSelectedProduct(''); refresh(); } });
+    deliverService.mutate({ data: { userId: selectedCustomer, productId: selectedProduct, status: deliveryStatus } }, {
+      onSuccess: () => {
+        setSelectedProduct('');
+        refresh();
+        toast({ title: 'Service livré', description: 'Le produit a été ajouté au compte client.' });
+      },
+      onError: () => toast({ title: 'Livraison impossible', description: 'Le service n’a pas pu être ajouté à ce client.', variant: 'destructive' }),
+    });
   };
-  const changeService = (serviceId: number, status: 'Actif' | 'Activation en cours' | 'Suspendu' | 'Résilié') => updateService.mutate({ serviceId, data: { status } }, { onSuccess: refresh });
-  const changeDomain = (domainId: number, status: 'Actif' | 'En attente' | 'Suspendu' | 'Expiré') => updateDomain.mutate({ domainId, data: { status } }, { onSuccess: refresh });
-  const changeInvoice = (invoiceId: number, status: 'Payée' | 'En attente' | 'Remboursée' | 'Annulée') => updateInvoice.mutate({ invoiceId, data: { status } }, { onSuccess: refresh });
+  const changeService = (serviceId: number, status: 'Actif' | 'Activation en cours' | 'Suspendu' | 'Résilié') => updateService.mutate({ serviceId, data: { status } }, {
+    onSuccess: () => {
+      refresh();
+      toast({ title: 'Service mis à jour', description: `Le service #${serviceId} est maintenant « ${status} ».` });
+    },
+    onError: () => toast({ title: 'Mise à jour impossible', description: 'Le statut du service n’a pas pu être enregistré.', variant: 'destructive' }),
+  });
+  const changeDomain = (domainId: number, status: 'Actif' | 'En attente' | 'Suspendu' | 'Expiré') => updateDomain.mutate({ domainId, data: { status } }, {
+    onSuccess: () => {
+      refresh();
+      toast({ title: 'Domaine mis à jour', description: `Le domaine #${domainId} est maintenant « ${status} ».` });
+    },
+    onError: () => toast({ title: 'Mise à jour impossible', description: 'Le statut du domaine n’a pas pu être enregistré.', variant: 'destructive' }),
+  });
+  const changeInvoice = (invoiceId: number, status: 'Payée' | 'En attente' | 'Remboursée' | 'Annulée') => updateInvoice.mutate({ invoiceId, data: { status } }, {
+    onSuccess: () => {
+      refresh();
+      toast({ title: 'Facture mise à jour', description: `La facture #${invoiceId} est maintenant « ${status} ».` });
+    },
+    onError: () => toast({ title: 'Mise à jour impossible', description: 'Le statut de la facture n’a pas pu être enregistré.', variant: 'destructive' }),
+  });
   const tabs = [
     ['overview', 'Vue d’ensemble', <Landmark className="h-4 w-4" />],
     ['customers', 'Clients', <UserRound className="h-4 w-4" />],
