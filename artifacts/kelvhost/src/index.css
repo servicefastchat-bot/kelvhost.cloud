@@ -531,6 +531,26 @@ body { background: #f8f6ff; color: var(--kh-ink); }
 .kh-page-cta .kh-eyebrow { color:#f4d878; }
 .kh-billing-note { display:flex; align-items:flex-start; gap:12px; margin-top:24px; padding:17px 19px; border-radius:17px; background:#f3c780; color:#76552c; font-size:12px; line-height:1.55; }
 .kh-billing-note strong { color:#5e4320; }
+.kh-store-settings { color:#211a38; }
+.kh-store-setting-card { display:flex; min-height:112px; align-items:center; gap:14px; border:1px solid #ded6c8; border-radius:20px; background:#fffdf8; padding:18px; text-align:left; transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.kh-store-setting-card:hover { transform:translateY(-3px); border-color:#bfaaf3; box-shadow:0 12px 26px rgba(71,46,130,.1); }
+.kh-store-setting-card:focus-visible { outline:3px solid #f4d878; outline-offset:3px; }
+.kh-store-setting-card.is-selected { border-color:#6a4fc4; box-shadow:0 0 0 2px rgba(106,79,196,.12); }
+.kh-store-setting-icon { display:flex; width:42px; height:42px; flex:0 0 42px; align-items:center; justify-content:center; border-radius:14px; }
+.kh-store-setting-icon.lilac { background:#eee8ff; color:#6a4fc4; }
+.kh-store-setting-icon.mint { background:#d9eee7; color:#287563; }
+.kh-store-setting-icon.yellow { background:#fff3c5; color:#856820; }
+.kh-store-setting-icon.coral { background:#f8dfd7; color:#b44e37; }
+.kh-store-setting-card strong, .kh-store-setting-card small { display:block; }
+.kh-store-setting-card strong { font-family:var(--app-font-serif); font-size:18px; letter-spacing:-.03em; }
+.kh-store-setting-card small { margin-top:5px; color:#777d87; font-size:12px; line-height:1.45; }
+.kh-store-setting-arrow { flex:0 0 auto; color:#a4a0aa; transition:transform .2s ease, color .2s ease; }
+.kh-store-setting-card:hover .kh-store-setting-arrow, .kh-store-setting-card.is-selected .kh-store-setting-arrow { color:#6a4fc4; transform:translateX(3px); }
+@media (max-width: 767px) {
+  .kh-store-setting-card { min-height:100px; padding:15px; }
+  .kh-store-setting-card strong { font-size:16px; }
+  .kh-store-setting-card small { font-size:11px; }
+}
 .kh-account-mobile-nav { display:none; }
 .kh-auth-page { min-height:calc(100dvh - 72px); padding:clamp(28px,6vw,82px) clamp(18px,5vw,72px); background:#f7f1e5; }
 .kh-auth-layout { display:grid; grid-template-columns:minmax(260px,.82fr) minmax(360px,440px); align-items:center; gap:clamp(34px,8vw,120px); max-width:1050px; min-height:calc(100dvh - 235px); margin:auto; }
