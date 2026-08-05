@@ -58,6 +58,13 @@ Pour le déploiement Vercel, consultez
 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Pour une migration vers Laravel,
 consultez [`docs/LARAVEL_MIGRATION.md`](docs/LARAVEL_MIGRATION.md).
 
+### Vercel en version simple
+
+Le projet Vercel du frontend doit utiliser la racine du dépôt (`/`), pas
+`artifacts/api-server`. La configuration `vercel.json` construit alors
+`artifacts/kelvhost/dist/public`. L’API Express reste un service séparé et son
+URL doit être renseignée dans `API_ORIGIN`.
+
 ## Sécurité
 
 Les données privées, paiements, activations et actions administrateur sont

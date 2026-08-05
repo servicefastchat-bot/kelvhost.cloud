@@ -399,6 +399,43 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AdminOverview"
+  /admin/hosting/products:
+    get:
+      operationId: listAdminHostingProducts
+      tags: [admin]
+      summary: List hosting products for price management
+      responses:
+        "200":
+          description: Hosting products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HostingProduct"
+  /admin/hosting/products/{productId}:
+    patch:
+      operationId: updateAdminHostingProductPrice
+      tags: [admin]
+      summary: Update a hosting product price
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminHostingProductPriceBody"
+      responses:
+        "200":
+          description: Updated hosting product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HostingProduct"
   /admin/tickets/{ticketId}:
     patch:
       operationId: updateAdminTicket
@@ -824,6 +861,11 @@ components:
         status:
           type: string
           enum: [Actif, "Activation en cours", Suspendu]
+    AdminHostingProductPriceBody:
+      type: object
+      required: [price]
+      properties:
+        price: { type: number, minimum: 0, maximum: 100000 }
     AdminServiceStatusUpdateBody:
       type: object
       required: [status]

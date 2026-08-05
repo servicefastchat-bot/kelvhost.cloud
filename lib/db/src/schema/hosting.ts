@@ -14,6 +14,12 @@ export const hostingServicesTable = pgTable("hosting_services", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const hostingProductPricesTable = pgTable("hosting_product_prices", {
+  productId: text("product_id").primaryKey(),
+  price: text("price").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const ticketsTable = pgTable("tickets", {
   id: serial("id").primaryKey(),
   userId: text("user_id"),

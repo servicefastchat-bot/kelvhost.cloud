@@ -348,6 +348,14 @@ export interface AdminDeliverServiceBody {
   status?: AdminDeliverServiceBodyStatus;
 }
 
+export interface AdminHostingProductPriceBody {
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
+  price: number;
+}
+
 export type AdminServiceStatusUpdateBodyStatus = typeof AdminServiceStatusUpdateBodyStatus[keyof typeof AdminServiceStatusUpdateBodyStatus];
 
 

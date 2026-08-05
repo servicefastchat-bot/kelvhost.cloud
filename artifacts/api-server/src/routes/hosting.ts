@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { asc, eq } from "drizzle-orm";
-import { db, hostingServicesTable } from "@workspace/db";
+import { db, hostingProductPricesTable, hostingServicesTable } from "@workspace/db";
 import { ListHostingProductsResponse, ListHostingServicesResponse } from "@workspace/api-zod";
 import { getUserId, requireAuth } from "../middlewares/requireAuth";
 
@@ -248,8 +248,18 @@ function toProductResponse(product: HostingProductDefinition) {
   return { ...product, available: true };
 }
 
-router.get("/hosting/products", (_req, res): void => {
-  res.json(ListHostingProductsResponse.parse(hostingProducts.map(toProductResponse)));
+export async function getHostingProducts(): Promise<HostingProductDefinition[]> {
+  const overrides = await db.select().from(hostingProductPricesTable);
+  const priceByProductId = new Map(overrides.map((override) => [override.productId, Number(override.price)]));
+  return hostingProducts.map((product) => ({
+    ...product,
+    price: priceByProductId.get(product.id) ?? product.price,
+  }));
+}
+
+router.get("/hosting/products", async (_req, res): Promise<void> => {
+  const products = await getHostingProducts();
+  res.json(ListHostingProductsResponse.parse(products.map(toProductResponse)));
 });
 
 router.get("/hosting/services", requireAuth, async (req, res): Promise<void> => {

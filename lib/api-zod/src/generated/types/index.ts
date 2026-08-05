@@ -12,6 +12,7 @@ export * from './adminDeliverServiceBodyStatus';
 export * from './adminDomain';
 export * from './adminDomainStatusUpdateBody';
 export * from './adminDomainStatusUpdateBodyStatus';
+export * from './adminHostingProductPriceBody';
 export * from './adminInvoice';
 export * from './adminInvoiceStatusUpdateBody';
 export * from './adminInvoiceStatusUpdateBodyStatus';

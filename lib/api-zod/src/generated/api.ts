@@ -505,6 +505,88 @@ export const GetAdminOverviewResponse = zod.object({
 
 
 /**
+ * @summary List hosting products for price management
+ */
+export const listAdminHostingProductsResponsePriceMin = 0;
+
+export const listAdminHostingProductsResponseSetupFeeMin = 0;
+
+export const listAdminHostingProductsResponseBillingOptionsItemMonthsMax = 12;
+
+export const listAdminHostingProductsResponseBillingOptionsItemDiscountMin = 0;
+export const listAdminHostingProductsResponseBillingOptionsItemDiscountMax = 1;
+
+
+
+export const ListAdminHostingProductsResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "category": zod.enum(['VPS', 'Python', 'Pterodactyl', 'Minecraft', 'Dedicated']),
+  "price": zod.number().min(listAdminHostingProductsResponsePriceMin),
+  "currency": zod.string(),
+  "billing": zod.string(),
+  "description": zod.string().optional(),
+  "setupFee": zod.number().min(listAdminHostingProductsResponseSetupFeeMin).optional(),
+  "specs": zod.array(zod.string()),
+  "distributions": zod.array(zod.string()).optional(),
+  "billingOptions": zod.array(zod.object({
+  "months": zod.int().min(1).max(listAdminHostingProductsResponseBillingOptionsItemMonthsMax),
+  "label": zod.string(),
+  "discount": zod.number().min(listAdminHostingProductsResponseBillingOptionsItemDiscountMin).max(listAdminHostingProductsResponseBillingOptionsItemDiscountMax)
+})).optional(),
+  "available": zod.boolean()
+})
+export const ListAdminHostingProductsResponse = zod.array(ListAdminHostingProductsResponseItem)
+
+
+/**
+ * @summary Update a hosting product price
+ */
+export const UpdateAdminHostingProductPriceParams = zod.object({
+  "productId": zod.coerce.string()
+})
+
+export const updateAdminHostingProductPriceBodyPriceMin = 0;
+export const updateAdminHostingProductPriceBodyPriceMax = 100000;
+
+
+
+export const UpdateAdminHostingProductPriceBody = zod.object({
+  "price": zod.number().min(updateAdminHostingProductPriceBodyPriceMin).max(updateAdminHostingProductPriceBodyPriceMax)
+})
+
+export const updateAdminHostingProductPriceResponsePriceMin = 0;
+
+export const updateAdminHostingProductPriceResponseSetupFeeMin = 0;
+
+export const updateAdminHostingProductPriceResponseBillingOptionsItemMonthsMax = 12;
+
+export const updateAdminHostingProductPriceResponseBillingOptionsItemDiscountMin = 0;
+export const updateAdminHostingProductPriceResponseBillingOptionsItemDiscountMax = 1;
+
+
+
+export const UpdateAdminHostingProductPriceResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "category": zod.enum(['VPS', 'Python', 'Pterodactyl', 'Minecraft', 'Dedicated']),
+  "price": zod.number().min(updateAdminHostingProductPriceResponsePriceMin),
+  "currency": zod.string(),
+  "billing": zod.string(),
+  "description": zod.string().optional(),
+  "setupFee": zod.number().min(updateAdminHostingProductPriceResponseSetupFeeMin).optional(),
+  "specs": zod.array(zod.string()),
+  "distributions": zod.array(zod.string()).optional(),
+  "billingOptions": zod.array(zod.object({
+  "months": zod.int().min(1).max(updateAdminHostingProductPriceResponseBillingOptionsItemMonthsMax),
+  "label": zod.string(),
+  "discount": zod.number().min(updateAdminHostingProductPriceResponseBillingOptionsItemDiscountMin).max(updateAdminHostingProductPriceResponseBillingOptionsItemDiscountMax)
+})).optional(),
+  "available": zod.boolean()
+})
+
+
+/**
  * @summary Update a ticket as administrator
  */
 export const UpdateAdminTicketParams = zod.object({

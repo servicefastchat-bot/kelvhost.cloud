@@ -5,16 +5,18 @@ import {
   domainsTable,
   hostingServicesTable,
   invoicesTable,
+  hostingProductPricesTable,
   ticketMessagesTable,
   ticketsTable,
 } from "@workspace/db";
 import { getClerkUserForAdmin, getPrimaryEmail, listClerkUsersForAdmin, requireAdmin } from "../middlewares/requireAuth";
-import { hostingProducts } from "./hosting";
+import { getHostingProducts, hostingProducts } from "./hosting";
 import {
   DeliverAdminServiceBody,
   UpdateAdminDomainBody,
   UpdateAdminInvoiceBody,
   UpdateAdminServiceBody,
+  UpdateAdminHostingProductPriceBody,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -78,6 +80,36 @@ router.get("/admin/overview", requireAdmin, async (_req, res): Promise<void> => 
   });
 });
 
+router.get("/admin/hosting/products", requireAdmin, async (_req, res): Promise<void> => {
+  const products = await getHostingProducts();
+  res.json(products.map((product) => ({ ...product, available: true })));
+});
+
+router.patch("/admin/hosting/products/:productId", requireAdmin, async (req, res): Promise<void> => {
+  const productId = String(req.params.productId);
+  const parsed = UpdateAdminHostingProductPriceBody.safeParse(req.body);
+  const product = hostingProducts.find((candidate) => candidate.id === productId);
+  if (!product || !parsed.success) {
+    res.status(400).json({ error: "Produit ou prix invalide." });
+    return;
+  }
+  const [saved] = await db
+    .insert(hostingProductPricesTable)
+    .values({ productId, price: parsed.data.price.toFixed(2) })
+    .onConflictDoUpdate({
+      target: hostingProductPricesTable.productId,
+      set: { price: parsed.data.price.toFixed(2), updatedAt: new Date() },
+    })
+    .returning();
+  const products = await getHostingProducts();
+  const updated = products.find((candidate) => candidate.id === productId);
+  if (!saved || !updated) {
+    res.status(500).json({ error: "Le prix n'a pas pu être enregistré." });
+    return;
+  }
+  res.json({ ...updated, available: true });
+});
+
 router.post("/admin/services/deliver", requireAdmin, async (req, res): Promise<void> => {
   const parsed = DeliverAdminServiceBody.safeParse(req.body);
   if (!parsed.success) {
@@ -89,7 +121,8 @@ router.post("/admin/services/deliver", requireAdmin, async (req, res): Promise<v
     res.status(400).json({ error: "Identifiant client Clerk invalide." });
     return;
   }
-  const product = hostingProducts.find((candidate) => candidate.id === productId);
+  const products = await getHostingProducts();
+  const product = products.find((candidate) => candidate.id === productId);
   if (!product) {
     res.status(404).json({ error: "Produit introuvable dans le catalogue." });
     return;

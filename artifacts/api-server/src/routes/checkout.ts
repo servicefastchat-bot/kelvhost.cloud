@@ -10,7 +10,7 @@ import {
 } from "@workspace/api-zod";
 import { getWhopClient } from "../lib/whopClient";
 import { extensionPrices } from "./domains";
-import { hostingProducts } from "./hosting";
+import { getHostingProducts } from "./hosting";
 import { getUserEmail, getUserId, requireAuth } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
@@ -33,6 +33,7 @@ router.post("/checkout", requireAuth, async (req, res): Promise<void> => {
 
   let items: CheckoutItem[];
   try {
+    const hostingProducts = await getHostingProducts();
     items = parsed.data.items.map((item) => {
       if (item.kind === "domain") {
         const name = item.name.trim().toLowerCase();
@@ -183,6 +184,7 @@ type CheckoutItem = {
 };
 
 async function activateHostingItems(items: CheckoutItem[], userId: string) {
+  const hostingProducts = await getHostingProducts();
   for (const item of items) {
     if (item.kind !== "hosting") continue;
     const [existing] = await db

@@ -23,6 +23,7 @@ import type {
   AdminDeliverServiceBody,
   AdminDomain,
   AdminDomainStatusUpdateBody,
+  AdminHostingProductPriceBody,
   AdminInvoice,
   AdminInvoiceStatusUpdateBody,
   AdminOverview,
@@ -1660,6 +1661,155 @@ export function useGetAdminOverview<TData = Awaited<ReturnType<typeof getAdminOv
 
 
 
+
+export const getListAdminHostingProductsUrl = () => {
+
+
+
+
+  return `/api/admin/hosting/products`
+}
+
+/**
+ * @summary List hosting products for price management
+ */
+export const listAdminHostingProducts = async ( options?: Parameters<typeof customFetch>[1]): Promise<HostingProduct[]> => {
+
+  return customFetch<HostingProduct[]>(getListAdminHostingProductsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminHostingProductsQueryKey = () => {
+    return [
+    `/api/admin/hosting/products`
+    ] as const;
+    }
+
+
+export const getListAdminHostingProductsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminHostingProducts>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminHostingProducts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminHostingProductsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminHostingProducts>>> = ({ signal }) => listAdminHostingProducts({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminHostingProducts>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminHostingProductsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminHostingProducts>>>
+export type ListAdminHostingProductsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List hosting products for price management
+ */
+
+export function useListAdminHostingProducts<TData = Awaited<ReturnType<typeof listAdminHostingProducts>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminHostingProducts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminHostingProductsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAdminHostingProductPriceUrl = (productId: string,) => {
+
+
+
+
+  return `/api/admin/hosting/products/${productId}`
+}
+
+/**
+ * @summary Update a hosting product price
+ */
+export const updateAdminHostingProductPrice = async (productId: string,
+    adminHostingProductPriceBody: AdminHostingProductPriceBody, options?: Parameters<typeof customFetch>[1]): Promise<HostingProduct> => {
+
+  return customFetch<HostingProduct>(getUpdateAdminHostingProductPriceUrl(productId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(adminHostingProductPriceBody)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminHostingProductPriceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminHostingProductPrice>>, TError,{productId: string;data: BodyType<AdminHostingProductPriceBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminHostingProductPrice>>, TError,{productId: string;data: BodyType<AdminHostingProductPriceBody>}, TContext> => {
+
+const mutationKey = ['updateAdminHostingProductPrice'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminHostingProductPrice>>, {productId: string;data: BodyType<AdminHostingProductPriceBody>}> = (props) => {
+          const {productId,data} = props ?? {};
+
+          return  updateAdminHostingProductPrice(productId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminHostingProductPriceMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminHostingProductPrice>>>
+    export type UpdateAdminHostingProductPriceMutationBody = BodyType<AdminHostingProductPriceBody>
+    export type UpdateAdminHostingProductPriceMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update a hosting product price
+ */
+export const useUpdateAdminHostingProductPrice = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminHostingProductPrice>>, TError,{productId: string;data: BodyType<AdminHostingProductPriceBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminHostingProductPrice>>,
+        TError,
+        {productId: string;data: BodyType<AdminHostingProductPriceBody>},
+        TContext
+      > => {
+      return useMutation(getUpdateAdminHostingProductPriceMutationOptions(options));
+    }
 
 export const getUpdateAdminTicketUrl = (ticketId: number,) => {
 
