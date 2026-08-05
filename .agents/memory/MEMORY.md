@@ -4,3 +4,4 @@
 - [Accès administrateur Kelvhost](kelvhost-admin-access.md) — L’admin est autorisé côté serveur par l’adresse principale Clerk, jamais par le navigateur ou un mot de passe local.
 - [Identité Clerk Backend](clerk-backend-identity.md) — Dans ce tenant géré, résout l’admin par adresse côté serveur puis compare l’ID utilisateur aux sujets JWT vérifiés.
 - [Initialisation Clerk côté client](clerk-api-bridge.md) — Les requêtes privées doivent attendre l’installation du getter de jeton Clerk avant de monter les pages protégées.
+- [Direction vitrine Kelvhost](kelvhost-yorkhost-direction.md) — La vitrine reprend une inspiration hébergeur violet/lilas, sans copier les éléments propriétaires de Yorkhost.
