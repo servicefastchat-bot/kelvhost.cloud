@@ -95,8 +95,11 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
     return;
   }
   const configuredEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  if (!configuredEmail) {
-    res.status(503).json({ error: "Le compte administrateur n'est pas configuré." });
+  if (!configuredEmail || configuredEmail === "admin@example.com") {
+    res.status(503).json({
+      error: "Le compte administrateur n'est pas configuré. Renseignez l'adresse principale du compte Clerk dans ADMIN_EMAIL.",
+      code: "admin_email_not_configured",
+    });
     return;
   }
   try {

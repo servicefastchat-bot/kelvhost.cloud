@@ -65,6 +65,18 @@ Le projet Vercel du frontend doit utiliser la racine du dépôt (`/`), pas
 `artifacts/kelvhost/dist/public`. L’API Express reste un service séparé et son
 URL doit être renseignée dans `API_ORIGIN`.
 
+Dans les réglages du projet Vercel, utilisez donc :
+
+- **Root Directory** : `/` (racine du dépôt) ;
+- **Build Command** : `PORT=4173 BASE_PATH=/ pnpm --filter @workspace/kelvhost run build` ;
+- **Output Directory** : `artifacts/kelvhost/dist/public` ;
+- **Framework Preset** : `Other` ou configuration définie par `vercel.json`.
+
+Si le Root Directory est `artifacts/kelvhost`, Vercel ne lit pas la
+configuration racine du monorepo et retombe souvent sur le dossier de sortie
+par défaut `public`, ce qui provoque l’erreur « No Output Directory named
+public ».
+
 ## Sécurité
 
 Les données privées, paiements, activations et actions administrateur sont
