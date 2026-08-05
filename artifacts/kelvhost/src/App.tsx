@@ -192,7 +192,73 @@ function Account() {
   const [selectedTicketId, setSelectedTicketId] = useState<number | null>(null);
   const selected = domains.find((domain) => domain.id === selectedId) ?? domains[0];
   useEffect(() => { if (selected && selectedId === null) setSelectedId(selected.id); }, [selected, selectedId]);
-   return <main className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8 sm:py-14"><div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#2d816e]">Espace client</p><h1 className="mt-3 font-display text-4xl font-bold tracking-[-.065em] sm:text-5xl">Vos projets, au même endroit.</h1><p className="mt-3 max-w-[560px] text-[#707681]">Domaines, services actifs, factures et support : un aperçu net, sans jargon.</p></div><div className="flex flex-wrap gap-2"><Link href="/" className="inline-flex items-center gap-2 rounded-xl border border-[#cfc6b6] bg-[#fcf8f0] px-4 py-3 text-sm font-bold transition-colors hover:border-[#202a42]" data-testid="link-add-domain"><Plus className="h-4 w-4 text-[#ef7658]" /> Ajouter un domaine</Link><Link href="/hosting" className="inline-flex items-center gap-2 rounded-xl bg-[#202a42] px-4 py-3 text-sm font-bold text-[#f7f1e5] transition-colors hover:bg-[#ef7658] hover:text-[#202a42]" data-testid="link-add-hosting"><Server className="h-4 w-4 text-[#8bc8b4]" /> Ajouter un serveur</Link></div></div><section><div className="mb-5 flex items-end justify-between"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#8b8f96]">Vos domaines</p><h2 className="mt-2 font-display text-3xl font-bold tracking-[-.05em]">Une adresse, tous les réglages.</h2></div>{domains.length > 0 && <span className="font-mono-brand text-xs text-[#858a91]">{domains.length} domaine{domains.length > 1 ? 's' : ''}</span>}</div>{domainsQuery.isLoading && <div className="grid gap-4 lg:grid-cols-[.8fr_1.5fr]"><div className="h-80 animate-pulse rounded-[22px] bg-[#ece4d8]" /><div className="h-80 animate-pulse rounded-[22px] bg-[#ece4d8]" /></div>}{domainsQuery.isError && <ErrorState message="Votre espace domaines est momentanément indisponible." onRetry={() => domainsQuery.refetch()} />}{!domainsQuery.isLoading && !domainsQuery.isError && domains.length === 0 && <EmptyState icon={<Globe2 className="h-7 w-7" />} title="Votre carnet est encore vide" description="Recherchez votre premier domaine et donnez une adresse à votre projet." action={<Link href="/" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#202a42] px-4 py-3 text-sm font-bold text-[#f7f1e5]" data-testid="link-empty-search">Trouver mon domaine <ArrowRight className="h-4 w-4" /></Link>} />}{!domainsQuery.isLoading && !domainsQuery.isError && domains.length > 0 && <div className="grid items-start gap-5 lg:grid-cols-[.8fr_1.5fr]"><div className="space-y-3">{domains.map((domain) => <button key={domain.id} onClick={() => setSelectedId(domain.id)} className={cx('w-full rounded-[20px] border p-5 text-left transition-all', selected?.id === domain.id ? 'border-[#202a42] bg-[#202a42] text-[#f7f1e5] shadow-[6px_7px_0_hsl(15_82%_59%/.65)]' : 'border-[#ded6c8] bg-[#fcf8f0] hover:-translate-y-0.5 hover:border-[#bdb3a3]')} data-testid={`button-select-domain-${domain.id}`}><div className="flex items-center justify-between gap-3"><span className="truncate font-display text-lg font-bold">{domain.domain}</span><ChevronRight className={cx('h-4 w-4 shrink-0', selected?.id === domain.id ? 'text-[#ef7658]' : 'text-[#959aa1]')} /></div><div className={cx('mt-4 flex items-center justify-between text-xs', selected?.id === domain.id ? 'text-[#b9bdc6]' : 'text-[#848a93]')}><StatusPill status={domain.status} /><span>Expire le {formatDate(domain.expiresAt)}</span></div></button>)}</div>{selected && <DomainDetails domain={selected} />}</div>}</section><section className="mt-16"><SectionHeader eyebrow="Services actifs" title="L’infrastructure qui tourne déjà." count={services.length} countLabel="service" /><ServiceList query={servicesQuery} services={services} /></section><InvoiceSection query={invoicesQuery} /><section className="mt-16"><SectionHeader eyebrow="Support Kelvhost" title="Une question ? On la suit jusqu’au bout." count={tickets.length} countLabel="ticket" /><TicketCenter tickets={tickets} query={ticketsQuery} services={services} selectedTicketId={selectedTicketId} onSelect={setSelectedTicketId} /></section></main>;
+   return <AccountFrame active="dashboard" eyebrow="Espace client" title="Vos projets, au même endroit." description="Un aperçu rapide de vos domaines, services, factures et demandes en cours.">
+     <section className="kh-dashboard-grid">
+       <div className="kh-account-panel kh-dashboard-welcome"><div><p className="kh-eyebrow">Tout est sous contrôle</p><h2>Votre infrastructure avance.</h2><p>Retrouvez les raccourcis essentiels et l’état de vos services sans parcourir une longue page.</p></div><div className="kh-dashboard-orbit"><span className="kh-orbit-dot dot-one" /><span className="kh-orbit-dot dot-two" /><span className="kh-orbit-core"><ShieldCheck className="h-7 w-7" /></span></div></div>
+       <div className="kh-dashboard-stat-grid">
+         <Link href="/account/domains" className="kh-dashboard-stat" data-testid="link-dashboard-domains"><span className="kh-stat-icon lilac"><Globe2 className="h-5 w-5" /></span><span className="kh-stat-label">Domaines</span><strong>{domainsQuery.isLoading ? '…' : domains.length}</strong><small>Gérer les DNS <ArrowRight className="h-3 w-3" /></small></Link>
+         <Link href="/account/services" className="kh-dashboard-stat" data-testid="link-dashboard-services"><span className="kh-stat-icon mint"><Server className="h-5 w-5" /></span><span className="kh-stat-label">Services actifs</span><strong>{servicesQuery.isLoading ? '…' : services.length}</strong><small>Voir l’infrastructure <ArrowRight className="h-3 w-3" /></small></Link>
+         <Link href="/account/support" className="kh-dashboard-stat" data-testid="link-dashboard-tickets"><span className="kh-stat-icon coral"><MessageCircle className="h-5 w-5" /></span><span className="kh-stat-label">Support</span><strong>{ticketsQuery.isLoading ? '…' : tickets.length}</strong><small>Suivre les demandes <ArrowRight className="h-3 w-3" /></small></Link>
+         <Link href="/account/billing" className="kh-dashboard-stat" data-testid="link-dashboard-invoices"><span className="kh-stat-icon yellow"><FileDown className="h-5 w-5" /></span><span className="kh-stat-label">Factures</span><strong>{invoicesQuery.isLoading ? '…' : (invoicesQuery.data ?? []).length}</strong><small>Télécharger un PDF <ArrowRight className="h-3 w-3" /></small></Link>
+       </div>
+     </section>
+     <section className="kh-account-section"><SectionHeader eyebrow="Vos domaines" title="Une adresse, tous les réglages." count={domains.length} countLabel="domaine" /><DomainOverview query={domainsQuery} domains={domains} selected={selected} selectedId={selectedId} onSelect={setSelectedId} /></section>
+     <section className="kh-account-section"><SectionHeader eyebrow="Services actifs" title="L’infrastructure qui tourne déjà." count={services.length} countLabel="service" /><ServiceList query={servicesQuery} services={services} /></section>
+     <section className="kh-account-section kh-dashboard-activity"><div><SectionHeader eyebrow="Derniers échanges" title="Le support, sans détour." count={tickets.length} countLabel="ticket" /><p className="kh-section-note">Une question en cours ? Reprenez la conversation là où vous l’avez laissée.</p></div><Link href="/account/support" className="kh-button kh-button-primary" data-testid="link-dashboard-support">Ouvrir le support <ArrowRight className="h-4 w-4" /></Link></section>
+   </AccountFrame>;
+}
+
+type AccountSection = 'dashboard' | 'services' | 'domains' | 'support' | 'billing' | 'profile';
+
+const accountNavigation: Array<{ href: string; label: string; section: AccountSection; icon: ReactNode }> = [
+  { href: '/account', label: 'Vue d’ensemble', section: 'dashboard', icon: <Landmark className="h-4 w-4" /> },
+  { href: '/account/services', label: 'Services', section: 'services', icon: <Server className="h-4 w-4" /> },
+  { href: '/account/domains', label: 'Domaines & DNS', section: 'domains', icon: <Globe2 className="h-4 w-4" /> },
+  { href: '/account/support', label: 'Support', section: 'support', icon: <Headset className="h-4 w-4" /> },
+  { href: '/account/billing', label: 'Factures', section: 'billing', icon: <FileDown className="h-4 w-4" /> },
+  { href: '/account/profile', label: 'Profil & facturation', section: 'profile', icon: <UserRound className="h-4 w-4" /> },
+];
+
+function AccountFrame({ active, eyebrow, title, description, children }: { active: AccountSection; eyebrow: string; title: string; description: string; children: ReactNode }) {
+  return <main className="kh-account-shell"><div className="kh-account-layout"><aside className="kh-account-sidebar"><div className="kh-account-sidebar-intro"><span className="kh-sidebar-mark">K</span><div><p className="font-mono-brand text-[10px] uppercase tracking-[.16em] text-[#aaa4ba]">Espace client</p><strong>Votre cockpit Kelvhost</strong></div></div><nav className="kh-account-nav" aria-label="Navigation de l’espace client">{accountNavigation.map((item) => <Link key={item.href} href={item.href} className={cx('kh-account-nav-link', active === item.section && 'active')} data-testid={`link-account-${item.section}`}><span>{item.icon}</span>{item.label}{active === item.section && <span className="kh-nav-active-dot" />}</Link>)}</nav><div className="kh-sidebar-foot"><LockKeyhole className="h-4 w-4 text-[#8bc8b4]" /><span>Session protégée par Clerk</span></div></aside><div className="kh-account-content"><div className="kh-account-mobile-nav">{accountNavigation.map((item) => <Link key={item.href} href={item.href} className={cx('kh-mobile-account-link', active === item.section && 'active')} data-testid={`link-mobile-account-${item.section}`}>{item.icon}<span>{item.label}</span></Link>)}</div><header className="kh-account-heading"><div><p className="kh-eyebrow"><span className="kh-eyebrow-dot" />{eyebrow}</p><h1>{title}</h1><p>{description}</p></div><div className="kh-account-heading-stamp"><span className="kh-live-dot" /> Espace sécurisé <span>·</span> France</div></header>{children}</div></div></main>;
+}
+
+function DomainOverview({ query, domains, selected, selectedId, onSelect }: { query: ReturnType<typeof useListDomains>; domains: CustomerDomain[]; selected?: CustomerDomain; selectedId: number | null; onSelect: (id: number) => void }) {
+  if (query.isLoading) return <div className="grid gap-4 lg:grid-cols-[.8fr_1.5fr]"><div className="h-80 animate-pulse rounded-[22px] bg-[#eeeafa]" /><div className="h-80 animate-pulse rounded-[22px] bg-[#eeeafa]" /></div>;
+  if (query.isError) return <ErrorState message="Votre espace domaines est momentanément indisponible." onRetry={() => query.refetch()} />;
+  if (!domains.length) return <EmptyState icon={<Globe2 className="h-7 w-7" />} title="Votre carnet est encore vide" description="Recherchez votre premier domaine et donnez une adresse à votre projet." action={<Link href="/" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#202a42] px-4 py-3 text-sm font-bold text-[#f7f1e5]" data-testid="link-empty-search">Trouver mon domaine <ArrowRight className="h-4 w-4" /></Link>} />;
+  return <div className="grid items-start gap-5 lg:grid-cols-[.8fr_1.5fr]"><div className="space-y-3">{domains.map((domain) => <button key={domain.id} onClick={() => onSelect(domain.id)} className={cx('w-full rounded-[20px] border p-5 text-left transition-all', selectedId === domain.id ? 'border-[#202a42] bg-[#202a42] text-[#f7f1e5] shadow-[6px_7px_0_hsl(15_82%_59%/.65)]' : 'border-[#ded6c8] bg-[#fcf8f0] hover:-translate-y-0.5 hover:border-[#bdb3a3]')} data-testid={`button-select-domain-${domain.id}`}><div className="flex items-center justify-between gap-3"><span className="truncate font-display text-lg font-bold">{domain.domain}</span><ChevronRight className={cx('h-4 w-4 shrink-0', selectedId === domain.id ? 'text-[#ef7658]' : 'text-[#959aa1]')} /></div><div className={cx('mt-4 flex items-center justify-between text-xs', selectedId === domain.id ? 'text-[#b9bdc6]' : 'text-[#848a93]')}><StatusPill status={domain.status} /><span>Expire le {formatDate(domain.expiresAt)}</span></div></button>)}</div>{selected && <DomainDetails domain={selected} />}</div>;
+}
+
+function DomainsPage() {
+  const query = useListDomains();
+  const domains = query.data ?? [];
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const selected = domains.find((domain) => domain.id === selectedId) ?? domains[0];
+  useEffect(() => { if (selected && selectedId === null) setSelectedId(selected.id); }, [selected, selectedId]);
+  return <AccountFrame active="domains" eyebrow="Domaines & DNS" title="Vos adresses, avec leurs réglages." description="Pilotez vos domaines, leur confidentialité et chaque enregistrement DNS depuis un seul endroit."><DomainOverview query={query} domains={domains} selected={selected} selectedId={selectedId} onSelect={setSelectedId} /></AccountFrame>;
+}
+
+function ServicesPage() {
+  const query = useListHostingServices({ query: { queryKey: getListHostingServicesQueryKey() } });
+  const services = query.data ?? [];
+  return <AccountFrame active="services" eyebrow="Infrastructure" title="Les services qui font tourner vos projets." description="Retrouvez vos offres actives, leurs caractéristiques et leur état de fonctionnement."><ServiceList query={query} services={services} /><div className="kh-page-cta"><div><p className="kh-eyebrow">Besoin de plus de ressources ?</p><h2>Le prochain serveur est déjà au catalogue.</h2><p>Comparez les offres réelles Kelvhost et ajoutez celle qui correspond à votre prochaine étape.</p></div><Link href="/hosting" className="kh-button kh-button-yellow" data-testid="link-services-catalog">Voir les offres <ArrowRight className="h-4 w-4" /></Link></div></AccountFrame>;
+}
+
+function SupportPage() {
+  const ticketsQuery = useListTickets({ query: { queryKey: getListTicketsQueryKey() } });
+  const servicesQuery = useListHostingServices({ query: { queryKey: getListHostingServicesQueryKey() } });
+  const [selectedTicketId, setSelectedTicketId] = useState<number | null>(null);
+  return <AccountFrame active="support" eyebrow="Support Kelvhost" title="Une question ? On la suit jusqu’au bout." description="Ouvrez une demande, retrouvez vos échanges et gardez une ligne directe avec l’équipe française."><TicketCenter tickets={ticketsQuery.data ?? []} query={ticketsQuery} services={servicesQuery.data ?? []} selectedTicketId={selectedTicketId} onSelect={setSelectedTicketId} /></AccountFrame>;
+}
+
+function BillingPage() {
+  const query = useListInvoices();
+  return <AccountFrame active="billing" eyebrow="Facturation" title="Vos factures, prêtes à télécharger." description="Un historique clair de vos paiements et des documents accessibles quand vous en avez besoin."><InvoiceSection query={query} /><div className="kh-billing-note"><CreditCard className="h-5 w-5 text-[#76552c]" /><p><strong>Vos paiements sont sécurisés par Whop.</strong> Kelvhost ne conserve aucune coordonnée bancaire. Les factures restent disponibles ici après confirmation de votre commande.</p></div></AccountFrame>;
+}
+
+function ProfilePage() {
+  return <AccountFrame active="profile" eyebrow="Profil & facturation" title="Votre compte, vos préférences." description="Mettez à jour votre identité, vos coordonnées de facturation et les accès de votre session sécurisée."><ProfileArea /></AccountFrame>;
 }
 
 const emptyBillingCoordinates: BillingCoordinates = { company: '', address: '', postalCode: '', city: '', country: 'France', vatNumber: '' };
@@ -276,6 +342,33 @@ function ProtectedAccount() {
   return <Account />;
 }
 
+function ProtectedAccountPage({ children }: { children: ReactNode }) {
+  const { isLoaded, isSignedIn } = useAuth();
+  if (!isLoaded) return <main className="flex min-h-[calc(100dvh-76px)] items-center justify-center px-5"><RefreshCw className="h-7 w-7 animate-spin text-[#ef7658]" /></main>;
+  if (!isSignedIn) return <Redirect to="/sign-in" />;
+  return <>{children}</>;
+}
+
+function ProtectedServices() {
+  return <ProtectedAccountPage><ServicesPage /></ProtectedAccountPage>;
+}
+
+function ProtectedDomains() {
+  return <ProtectedAccountPage><DomainsPage /></ProtectedAccountPage>;
+}
+
+function ProtectedSupport() {
+  return <ProtectedAccountPage><SupportPage /></ProtectedAccountPage>;
+}
+
+function ProtectedBilling() {
+  return <ProtectedAccountPage><BillingPage /></ProtectedAccountPage>;
+}
+
+function ProtectedProfile() {
+  return <ProtectedAccountPage><ProfilePage /></ProtectedAccountPage>;
+}
+
 function AdminPage() {
   const query = useGetAdminOverview();
   const client = useQueryClient();
@@ -343,7 +436,7 @@ function ProtectedAdmin() {
 }
 
 function SectionHeader({ eyebrow, title, count, countLabel }: { eyebrow: string; title: string; count: number; countLabel: string }) {
-  return <>{eyebrow === 'Services actifs' && <ProfileArea />}<div className="mb-5 flex items-end justify-between gap-4"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#8b8f96]">{eyebrow}</p><h2 className="mt-2 font-display text-3xl font-bold tracking-[-.05em]">{title}</h2></div><span className="shrink-0 font-mono-brand text-xs text-[#858a91]">{count} {countLabel}{count > 1 ? 's' : ''}</span></div></>;
+  return <div className="mb-5 flex items-end justify-between gap-4"><div><p className="font-mono-brand text-xs uppercase tracking-[.18em] text-[#8b8f96]">{eyebrow}</p><h2 className="mt-2 font-display text-3xl font-bold tracking-[-.05em]">{title}</h2></div><span className="shrink-0 font-mono-brand text-xs text-[#858a91]">{count} {countLabel}{count > 1 ? 's' : ''}</span></div>;
 }
 
 function ServiceList({ query, services }: { query: ReturnType<typeof useListHostingServices>; services: HostingService[] }) {
@@ -457,7 +550,7 @@ function Router() {
   const [cartOpen, setCartOpen] = useState(false);
   const addToCart = (item: CartItem) => setCart((current) => current.some((entry) => entry.productId === item.productId) ? current : [...current, item]);
   const removeFromCart = (productId: string) => setCart((current) => current.filter((item) => item.productId !== productId));
-  return <Shell cartCount={cart.length} onCart={() => setCartOpen(true)}><Switch><Route path="/" component={() => <HomeRedirect cart={cart} addToCart={addToCart} />} /><Route path="/hosting" component={() => <Hosting cart={cart} addToCart={addToCart} />} /><Route path="/account" component={ProtectedAccount} /><Route path="/admin" component={ProtectedAdmin} /><Route path="/checkout/success" component={CheckoutSuccess} /><Route path="/sign-in/*?" component={SignInPage} /><Route path="/sign-up/*?" component={SignUpPage} /><Route component={NotFound} /></Switch>{cartOpen && <CartDrawer cart={cart} onRemove={removeFromCart} onClose={() => setCartOpen(false)} />}</Shell>;
+  return <Shell cartCount={cart.length} onCart={() => setCartOpen(true)}><Switch><Route path="/" component={() => <HomeRedirect cart={cart} addToCart={addToCart} />} /><Route path="/hosting" component={() => <Hosting cart={cart} addToCart={addToCart} />} /><Route path="/account/services" component={ProtectedServices} /><Route path="/account/domains" component={ProtectedDomains} /><Route path="/account/support" component={ProtectedSupport} /><Route path="/account/billing" component={ProtectedBilling} /><Route path="/account/profile" component={ProtectedProfile} /><Route path="/account" component={ProtectedAccount} /><Route path="/admin" component={ProtectedAdmin} /><Route path="/checkout/success" component={CheckoutSuccess} /><Route path="/sign-in/*?" component={SignInPage} /><Route path="/sign-up/*?" component={SignUpPage} /><Route component={NotFound} /></Switch>{cartOpen && <CartDrawer cart={cart} onRemove={removeFromCart} onClose={() => setCartOpen(false)} />}</Shell>;
 }
 
 const clerkAppearance = {
