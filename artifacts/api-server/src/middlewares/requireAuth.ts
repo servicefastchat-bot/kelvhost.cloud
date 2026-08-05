@@ -31,7 +31,7 @@ function getClerkIdentityCandidates(req: Request): string[] {
   );
 }
 
-function getPrimaryEmail(user: Awaited<ReturnType<typeof serverClerkClient.users.getUser>>): string {
+export function getPrimaryEmail(user: Awaited<ReturnType<typeof serverClerkClient.users.getUser>>): string {
   const primaryEmail =
     user.primaryEmailAddress?.emailAddress ??
     user.emailAddresses.find((address) => address.id === user.primaryEmailAddressId)?.emailAddress ??
@@ -45,6 +45,15 @@ async function findUserByEmail(email: string) {
     limit: 100,
   });
   return result.data.find((user) => getPrimaryEmail(user) === email) ?? null;
+}
+
+export async function getClerkUserForAdmin(userId: string) {
+  return serverClerkClient.users.getUser(userId);
+}
+
+export async function listClerkUsersForAdmin() {
+  const result = await serverClerkClient.users.getUserList({ limit: 100 });
+  return result.data;
 }
 
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {

@@ -247,8 +247,17 @@ export interface BillingCoordinatesInput {
 export interface AdminStats {
   domains: number;
   services: number;
+  customers: number;
   ticketsOpen: number;
   revenue: number;
+}
+
+export interface AdminCustomer {
+  id: string;
+  email: string;
+  name: string;
+  imageUrl: string;
+  createdAt: string;
 }
 
 export interface AdminDomain {
@@ -289,10 +298,70 @@ export interface AdminInvoice {
 
 export interface AdminOverview {
   stats: AdminStats;
+  customers: AdminCustomer[];
   domains: AdminDomain[];
   services: AdminService[];
   tickets: AdminTicket[];
   invoices: AdminInvoice[];
+}
+
+export type AdminDeliverServiceBodyStatus = typeof AdminDeliverServiceBodyStatus[keyof typeof AdminDeliverServiceBodyStatus];
+
+
+export const AdminDeliverServiceBodyStatus = {
+  Actif: 'Actif',
+  Activation_en_cours: 'Activation en cours',
+  Suspendu: 'Suspendu',
+} as const;
+
+export interface AdminDeliverServiceBody {
+  /** @minLength 1 */
+  userId: string;
+  /** @minLength 1 */
+  productId: string;
+  status?: AdminDeliverServiceBodyStatus;
+}
+
+export type AdminServiceStatusUpdateBodyStatus = typeof AdminServiceStatusUpdateBodyStatus[keyof typeof AdminServiceStatusUpdateBodyStatus];
+
+
+export const AdminServiceStatusUpdateBodyStatus = {
+  Actif: 'Actif',
+  Activation_en_cours: 'Activation en cours',
+  Suspendu: 'Suspendu',
+  Résilié: 'Résilié',
+} as const;
+
+export interface AdminServiceStatusUpdateBody {
+  status: AdminServiceStatusUpdateBodyStatus;
+}
+
+export type AdminDomainStatusUpdateBodyStatus = typeof AdminDomainStatusUpdateBodyStatus[keyof typeof AdminDomainStatusUpdateBodyStatus];
+
+
+export const AdminDomainStatusUpdateBodyStatus = {
+  Actif: 'Actif',
+  En_attente: 'En attente',
+  Suspendu: 'Suspendu',
+  Expiré: 'Expiré',
+} as const;
+
+export interface AdminDomainStatusUpdateBody {
+  status: AdminDomainStatusUpdateBodyStatus;
+}
+
+export type AdminInvoiceStatusUpdateBodyStatus = typeof AdminInvoiceStatusUpdateBodyStatus[keyof typeof AdminInvoiceStatusUpdateBodyStatus];
+
+
+export const AdminInvoiceStatusUpdateBodyStatus = {
+  Payée: 'Payée',
+  En_attente: 'En attente',
+  Remboursée: 'Remboursée',
+  Annulée: 'Annulée',
+} as const;
+
+export interface AdminInvoiceStatusUpdateBody {
+  status: AdminInvoiceStatusUpdateBodyStatus;
 }
 
 export type SearchDomainsParams = {

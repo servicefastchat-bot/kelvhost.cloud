@@ -9,6 +9,7 @@
 export interface AdminStats {
   domains: number;
   services: number;
+  customers: number;
   ticketsOpen: number;
   revenue: number;
 }

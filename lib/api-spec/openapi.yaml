@@ -422,6 +422,93 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Ticket"
+  /admin/services/deliver:
+    post:
+      operationId: deliverAdminService
+      tags: [admin]
+      summary: Deliver a hosting product to a customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminDeliverServiceBody"
+      responses:
+        "201":
+          description: Delivered service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminService"
+  /admin/services/{serviceId}:
+    patch:
+      operationId: updateAdminService
+      tags: [admin]
+      summary: Update a customer hosting service
+      parameters:
+        - name: serviceId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminServiceStatusUpdateBody"
+      responses:
+        "200":
+          description: Updated service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminService"
+  /admin/domains/{domainId}:
+    patch:
+      operationId: updateAdminDomain
+      tags: [admin]
+      summary: Update a customer domain
+      parameters:
+        - name: domainId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminDomainStatusUpdateBody"
+      responses:
+        "200":
+          description: Updated domain
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDomain"
+  /admin/invoices/{invoiceId}:
+    patch:
+      operationId: updateAdminInvoice
+      tags: [admin]
+      summary: Update an invoice status
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminInvoiceStatusUpdateBody"
+      responses:
+        "200":
+          description: Updated invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminInvoice"
 components:
   schemas:
     HealthStatus:
@@ -631,12 +718,22 @@ components:
         vatNumber: { type: string, maxLength: 64 }
     AdminStats:
       type: object
-      required: [domains, services, ticketsOpen, revenue]
+      required: [domains, services, customers, ticketsOpen, revenue]
       properties:
         domains: { type: integer }
         services: { type: integer }
+        customers: { type: integer }
         ticketsOpen: { type: integer }
         revenue: { type: number }
+    AdminCustomer:
+      type: object
+      required: [id, email, name, imageUrl, createdAt]
+      properties:
+        id: { type: string }
+        email: { type: string }
+        name: { type: string }
+        imageUrl: { type: string }
+        createdAt: { type: string, format: date-time }
     AdminDomain:
       type: object
       required: [id, userId, domain, status, expiresAt]
@@ -679,10 +776,14 @@ components:
         issuedAt: { type: string, format: date-time }
     AdminOverview:
       type: object
-      required: [stats, domains, services, tickets, invoices]
+      required: [stats, customers, domains, services, tickets, invoices]
       properties:
         stats:
           $ref: "#/components/schemas/AdminStats"
+        customers:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminCustomer"
         domains:
           type: array
           items:
@@ -699,4 +800,34 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AdminInvoice"
+    AdminDeliverServiceBody:
+      type: object
+      required: [userId, productId]
+      properties:
+        userId: { type: string, minLength: 1 }
+        productId: { type: string, minLength: 1 }
+        status:
+          type: string
+          enum: [Actif, "Activation en cours", Suspendu]
+    AdminServiceStatusUpdateBody:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [Actif, "Activation en cours", Suspendu, Résilié]
+    AdminDomainStatusUpdateBody:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [Actif, "En attente", Suspendu, Expiré]
+    AdminInvoiceStatusUpdateBody:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [Payée, "En attente", Remboursée, Annulée]
 

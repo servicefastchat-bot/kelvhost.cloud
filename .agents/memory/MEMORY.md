@@ -6,3 +6,4 @@
 - [Initialisation Clerk côté client](clerk-api-bridge.md) — Les requêtes privées doivent attendre l’installation du getter de jeton Clerk avant de monter les pages protégées.
 - [Direction vitrine Kelvhost](kelvhost-yorkhost-direction.md) — La vitrine reprend une inspiration hébergeur violet/lilas, sans copier les éléments propriétaires de Yorkhost.
 - [Catalogue d’hébergement](hosting-catalog-sync.md) — Toute nouvelle offre doit être ajoutée à la source API puis synchronisée par OpenAPI avant d’être affichée ou vendue.
+- [Console admin Kelvhost](kelvhost-admin-console.md) — Les actions clients et services passent par des routes API protégées Clerk, jamais par une logique admin côté navigateur.

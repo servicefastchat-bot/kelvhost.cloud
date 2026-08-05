@@ -6,10 +6,19 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './adminCustomer';
+export * from './adminDeliverServiceBody';
+export * from './adminDeliverServiceBodyStatus';
 export * from './adminDomain';
+export * from './adminDomainStatusUpdateBody';
+export * from './adminDomainStatusUpdateBodyStatus';
 export * from './adminInvoice';
+export * from './adminInvoiceStatusUpdateBody';
+export * from './adminInvoiceStatusUpdateBodyStatus';
 export * from './adminOverview';
 export * from './adminService';
+export * from './adminServiceStatusUpdateBody';
+export * from './adminServiceStatusUpdateBodyStatus';
 export * from './adminStats';
 export * from './adminTicket';
 export * from './billingCoordinates';

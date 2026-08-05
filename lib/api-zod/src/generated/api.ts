@@ -437,9 +437,17 @@ export const GetAdminOverviewResponse = zod.object({
   "stats": zod.object({
   "domains": zod.int(),
   "services": zod.int(),
+  "customers": zod.int(),
   "ticketsOpen": zod.int(),
   "revenue": zod.number()
 }),
+  "customers": zod.array(zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "name": zod.string(),
+  "imageUrl": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
   "domains": zod.array(zod.object({
   "id": zod.int(),
   "userId": zod.string(),
@@ -494,6 +502,92 @@ export const UpdateAdminTicketResponse = zod.object({
   "serviceId": zod.int().nullable(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Deliver a hosting product to a customer
+ */
+
+
+
+
+export const DeliverAdminServiceBody = zod.object({
+  "userId": zod.string().min(1),
+  "productId": zod.string().min(1),
+  "status": zod.enum(['Actif', 'Activation en cours', 'Suspendu']).optional()
+})
+
+export const DeliverAdminServiceResponse = zod.object({
+  "id": zod.int(),
+  "userId": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "status": zod.string(),
+  "price": zod.number()
+})
+
+
+/**
+ * @summary Update a customer hosting service
+ */
+export const UpdateAdminServiceParams = zod.object({
+  "serviceId": zod.coerce.number().int()
+})
+
+export const UpdateAdminServiceBody = zod.object({
+  "status": zod.enum(['Actif', 'Activation en cours', 'Suspendu', 'Résilié'])
+})
+
+export const UpdateAdminServiceResponse = zod.object({
+  "id": zod.int(),
+  "userId": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "status": zod.string(),
+  "price": zod.number()
+})
+
+
+/**
+ * @summary Update a customer domain
+ */
+export const UpdateAdminDomainParams = zod.object({
+  "domainId": zod.coerce.number().int()
+})
+
+export const UpdateAdminDomainBody = zod.object({
+  "status": zod.enum(['Actif', 'En attente', 'Suspendu', 'Expiré'])
+})
+
+export const UpdateAdminDomainResponse = zod.object({
+  "id": zod.int(),
+  "userId": zod.string(),
+  "domain": zod.string(),
+  "status": zod.string(),
+  "expiresAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update an invoice status
+ */
+export const UpdateAdminInvoiceParams = zod.object({
+  "invoiceId": zod.coerce.number().int()
+})
+
+export const UpdateAdminInvoiceBody = zod.object({
+  "status": zod.enum(['Payée', 'En attente', 'Remboursée', 'Annulée'])
+})
+
+export const UpdateAdminInvoiceResponse = zod.object({
+  "id": zod.int(),
+  "userId": zod.string(),
+  "invoiceNumber": zod.string(),
+  "customerEmail": zod.string(),
+  "total": zod.number(),
+  "status": zod.string(),
+  "issuedAt": zod.coerce.date()
 })
 
 

@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { AdminCustomer } from './adminCustomer';
 import type { AdminDomain } from './adminDomain';
 import type { AdminInvoice } from './adminInvoice';
 import type { AdminService } from './adminService';
@@ -13,6 +14,7 @@ import type { AdminTicket } from './adminTicket';
 
 export interface AdminOverview {
   stats: AdminStats;
+  customers: AdminCustomer[];
   domains: AdminDomain[];
   services: AdminService[];
   tickets: AdminTicket[];

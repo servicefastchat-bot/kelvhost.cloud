@@ -20,7 +20,14 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminDeliverServiceBody,
+  AdminDomain,
+  AdminDomainStatusUpdateBody,
+  AdminInvoice,
+  AdminInvoiceStatusUpdateBody,
   AdminOverview,
+  AdminService,
+  AdminServiceStatusUpdateBody,
   BillingCoordinates,
   BillingCoordinatesInput,
   CheckoutInput,
@@ -1724,5 +1731,292 @@ export const useUpdateAdminTicket = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getUpdateAdminTicketMutationOptions(options));
+    }
+
+export const getDeliverAdminServiceUrl = () => {
+
+
+
+
+  return `/api/admin/services/deliver`
+}
+
+/**
+ * @summary Deliver a hosting product to a customer
+ */
+export const deliverAdminService = async (adminDeliverServiceBody: AdminDeliverServiceBody, options?: Parameters<typeof customFetch>[1]): Promise<AdminService> => {
+
+  return customFetch<AdminService>(getDeliverAdminServiceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(adminDeliverServiceBody)
+  }
+);}
+
+
+
+
+
+export const getDeliverAdminServiceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deliverAdminService>>, TError,{data: BodyType<AdminDeliverServiceBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deliverAdminService>>, TError,{data: BodyType<AdminDeliverServiceBody>}, TContext> => {
+
+const mutationKey = ['deliverAdminService'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deliverAdminService>>, {data: BodyType<AdminDeliverServiceBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  deliverAdminService(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeliverAdminServiceMutationResult = NonNullable<Awaited<ReturnType<typeof deliverAdminService>>>
+    export type DeliverAdminServiceMutationBody = BodyType<AdminDeliverServiceBody>
+    export type DeliverAdminServiceMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Deliver a hosting product to a customer
+ */
+export const useDeliverAdminService = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deliverAdminService>>, TError,{data: BodyType<AdminDeliverServiceBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deliverAdminService>>,
+        TError,
+        {data: BodyType<AdminDeliverServiceBody>},
+        TContext
+      > => {
+      return useMutation(getDeliverAdminServiceMutationOptions(options));
+    }
+
+export const getUpdateAdminServiceUrl = (serviceId: number,) => {
+
+
+
+
+  return `/api/admin/services/${serviceId}`
+}
+
+/**
+ * @summary Update a customer hosting service
+ */
+export const updateAdminService = async (serviceId: number,
+    adminServiceStatusUpdateBody: AdminServiceStatusUpdateBody, options?: Parameters<typeof customFetch>[1]): Promise<AdminService> => {
+
+  return customFetch<AdminService>(getUpdateAdminServiceUrl(serviceId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(adminServiceStatusUpdateBody)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminServiceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminService>>, TError,{serviceId: number;data: BodyType<AdminServiceStatusUpdateBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminService>>, TError,{serviceId: number;data: BodyType<AdminServiceStatusUpdateBody>}, TContext> => {
+
+const mutationKey = ['updateAdminService'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminService>>, {serviceId: number;data: BodyType<AdminServiceStatusUpdateBody>}> = (props) => {
+          const {serviceId,data} = props ?? {};
+
+          return  updateAdminService(serviceId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminServiceMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminService>>>
+    export type UpdateAdminServiceMutationBody = BodyType<AdminServiceStatusUpdateBody>
+    export type UpdateAdminServiceMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update a customer hosting service
+ */
+export const useUpdateAdminService = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminService>>, TError,{serviceId: number;data: BodyType<AdminServiceStatusUpdateBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminService>>,
+        TError,
+        {serviceId: number;data: BodyType<AdminServiceStatusUpdateBody>},
+        TContext
+      > => {
+      return useMutation(getUpdateAdminServiceMutationOptions(options));
+    }
+
+export const getUpdateAdminDomainUrl = (domainId: number,) => {
+
+
+
+
+  return `/api/admin/domains/${domainId}`
+}
+
+/**
+ * @summary Update a customer domain
+ */
+export const updateAdminDomain = async (domainId: number,
+    adminDomainStatusUpdateBody: AdminDomainStatusUpdateBody, options?: Parameters<typeof customFetch>[1]): Promise<AdminDomain> => {
+
+  return customFetch<AdminDomain>(getUpdateAdminDomainUrl(domainId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(adminDomainStatusUpdateBody)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminDomainMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminDomain>>, TError,{domainId: number;data: BodyType<AdminDomainStatusUpdateBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminDomain>>, TError,{domainId: number;data: BodyType<AdminDomainStatusUpdateBody>}, TContext> => {
+
+const mutationKey = ['updateAdminDomain'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminDomain>>, {domainId: number;data: BodyType<AdminDomainStatusUpdateBody>}> = (props) => {
+          const {domainId,data} = props ?? {};
+
+          return  updateAdminDomain(domainId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminDomainMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminDomain>>>
+    export type UpdateAdminDomainMutationBody = BodyType<AdminDomainStatusUpdateBody>
+    export type UpdateAdminDomainMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update a customer domain
+ */
+export const useUpdateAdminDomain = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminDomain>>, TError,{domainId: number;data: BodyType<AdminDomainStatusUpdateBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminDomain>>,
+        TError,
+        {domainId: number;data: BodyType<AdminDomainStatusUpdateBody>},
+        TContext
+      > => {
+      return useMutation(getUpdateAdminDomainMutationOptions(options));
+    }
+
+export const getUpdateAdminInvoiceUrl = (invoiceId: number,) => {
+
+
+
+
+  return `/api/admin/invoices/${invoiceId}`
+}
+
+/**
+ * @summary Update an invoice status
+ */
+export const updateAdminInvoice = async (invoiceId: number,
+    adminInvoiceStatusUpdateBody: AdminInvoiceStatusUpdateBody, options?: Parameters<typeof customFetch>[1]): Promise<AdminInvoice> => {
+
+  return customFetch<AdminInvoice>(getUpdateAdminInvoiceUrl(invoiceId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(adminInvoiceStatusUpdateBody)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminInvoiceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminInvoice>>, TError,{invoiceId: number;data: BodyType<AdminInvoiceStatusUpdateBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminInvoice>>, TError,{invoiceId: number;data: BodyType<AdminInvoiceStatusUpdateBody>}, TContext> => {
+
+const mutationKey = ['updateAdminInvoice'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminInvoice>>, {invoiceId: number;data: BodyType<AdminInvoiceStatusUpdateBody>}> = (props) => {
+          const {invoiceId,data} = props ?? {};
+
+          return  updateAdminInvoice(invoiceId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminInvoiceMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminInvoice>>>
+    export type UpdateAdminInvoiceMutationBody = BodyType<AdminInvoiceStatusUpdateBody>
+    export type UpdateAdminInvoiceMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update an invoice status
+ */
+export const useUpdateAdminInvoice = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminInvoice>>, TError,{invoiceId: number;data: BodyType<AdminInvoiceStatusUpdateBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminInvoice>>,
+        TError,
+        {invoiceId: number;data: BodyType<AdminInvoiceStatusUpdateBody>},
+        TContext
+      > => {
+      return useMutation(getUpdateAdminInvoiceMutationOptions(options));
     }
 
