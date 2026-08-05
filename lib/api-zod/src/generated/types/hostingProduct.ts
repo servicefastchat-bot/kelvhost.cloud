@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { HostingProductBillingOptionsItem } from './hostingProductBillingOptionsItem';
 import type { HostingProductCategory } from './hostingProductCategory';
 
 export interface HostingProduct {
@@ -15,6 +16,11 @@ export interface HostingProduct {
   price: number;
   currency: string;
   billing: string;
+  description?: string;
+  /** @minimum 0 */
+  setupFee?: number;
   specs: string[];
+  distributions?: string[];
+  billingOptions?: HostingProductBillingOptionsItem[];
   available: boolean;
 }

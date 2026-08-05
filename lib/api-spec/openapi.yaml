@@ -597,6 +597,7 @@ components:
         price: { type: number, minimum: 0 }
         quantity: { type: integer, minimum: 1, maximum: 10 }
         years: { type: integer, minimum: 1, maximum: 10 }
+        months: { type: integer, minimum: 1, maximum: 12 }
     HostingProduct:
       type: object
       required: [id, name, category, price, currency, billing, specs, available]
@@ -605,13 +606,27 @@ components:
         name: { type: string }
         category:
           type: string
-          enum: [VPS, Python, Pterodactyl]
+          enum: [VPS, Python, Pterodactyl, Minecraft, Dedicated]
         price: { type: number, minimum: 0 }
         currency: { type: string }
         billing: { type: string }
+        description: { type: string }
+        setupFee: { type: number, minimum: 0 }
         specs:
           type: array
           items: { type: string }
+        distributions:
+          type: array
+          items: { type: string }
+        billingOptions:
+          type: array
+          items:
+            type: object
+            required: [months, label, discount]
+            properties:
+              months: { type: integer, minimum: 1, maximum: 12 }
+              label: { type: string }
+              discount: { type: number, minimum: 0, maximum: 1 }
         available: { type: boolean }
     HostingService:
       type: object

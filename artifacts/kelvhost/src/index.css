@@ -426,6 +426,42 @@ body { background: #f8f6ff; color: var(--kh-ink); }
 .kh-product:hover { transform:translateY(-8px); border-color:#cbbcf0; box-shadow:0 22px 42px rgba(49,33,91,.12); }
 .kh-product-ptero { border-color:#d9ccff; background:linear-gradient(160deg,#fff 0%,#faf8ff 70%,#f0eaff 100%); }
 .kh-product-ptero:after { content:""; position:absolute; right:20px; top:18px; width:7px; height:7px; border-radius:50%; background:var(--kh-yellow); box-shadow:0 0 0 7px rgba(244,216,120,.22), 16px 10px 0 -2px var(--kh-violet); animation:product-glow 2.5s ease-in-out infinite; }
+.kh-product-minecraft { overflow:hidden; border-color:#b8d8c0; background:linear-gradient(160deg,#fff 0%,#f7fff6 58%,#e4f1dc 100%); }
+.kh-product-minecraft:before { position:absolute; right:-30px; top:70px; width:140px; height:140px; border:1px solid rgba(60,119,67,.12); content:""; transform:rotate(45deg); }
+.kh-product-minecraft .kh-product-tag { background:#e1f2df; color:#367441; }
+.kh-product-minecraft .kh-price { color:#285c34; }
+.kh-product-dedicated { overflow:hidden; border-color:#b9c7e0; background:linear-gradient(160deg,#fff 0%,#f7faff 56%,#e8eef9 100%); }
+.kh-product-dedicated:before { position:absolute; right:-34px; top:80px; width:145px; height:145px; border:1px solid rgba(54,83,133,.13); content:""; transform:rotate(45deg); }
+.kh-product-dedicated .kh-product-tag { background:#e4ebf8; color:#3f5f96; }
+.kh-product-dedicated .kh-price { color:#263e68; }
+.kh-dedicated-product-mark { position:relative; z-index:2; display:flex; align-items:center; gap:9px; margin-bottom:7px; }
+.kh-dedicated-rack-icon { display:grid; width:30px; gap:3px; padding:5px; border:1px solid #8198bf; border-radius:6px; background:#dfe8f6; }
+.kh-dedicated-rack-icon span { display:block; height:4px; border-radius:2px; background:#486da5; box-shadow:11px 0 0 #9eb3d5; }
+.kh-dedicated-product-wordmark { color:#486da5; font-family:var(--app-font-mono); font-size:10px; font-weight:800; letter-spacing:.12em; }
+.kh-setup-fee { position:relative; z-index:2; margin-top:10px; color:#486da5; font-family:var(--app-font-mono); font-size:12px; font-weight:800; }
+.kh-setup-fee span { color:#74829b; font-family:var(--app-font-sans); font-size:10px; font-weight:500; }
+.kh-distributions { position:relative; z-index:2; margin-top:16px; padding-top:14px; border-top:1px solid #dbe4f2; }
+.kh-distributions-label { display:block; color:#61718c; font-family:var(--app-font-mono); font-size:9px; letter-spacing:.08em; text-transform:uppercase; }
+.kh-distributions > div { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+.kh-distribution-badge { display:inline-flex; align-items:center; gap:5px; padding:6px 7px; border:1px solid #d0dced; border-radius:8px; background:rgba(255,255,255,.72); color:#50637f; font-size:9px; font-weight:800; }
+.kh-distribution-badge svg { width:13px; height:13px; color:#496da5; }
+.kh-text-logo { display:inline-flex; width:13px; height:13px; align-items:center; justify-content:center; border-radius:3px; background:#496da5; color:#fff; font-family:var(--app-font-mono); font-size:9px; font-weight:900; }
+.kh-product-description { position:relative; z-index:1; margin-top:12px; color:#6b7e6d; font-size:11px; line-height:1.55; }
+.kh-billing-selector { position:relative; z-index:2; margin-top:18px; padding-top:16px; border-top:1px solid #dcead8; }
+.kh-billing-selector > span { display:block; color:#54715b; font-family:var(--app-font-mono); font-size:9px; letter-spacing:.08em; text-transform:uppercase; }
+.kh-billing-selector > div { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:9px; }
+.kh-billing-selector button { min-height:43px; padding:6px 4px; border:1px solid #cfe1cf; border-radius:9px; background:#f8fff7; color:#54715b; cursor:pointer; font-size:10px; font-weight:800; transition:transform .2s ease, border-color .2s ease, background .2s ease, color .2s ease; }
+.kh-billing-selector button:hover { transform:translateY(-2px); border-color:#77a67e; }
+.kh-billing-selector button.active { border-color:#397344; background:#397344; color:#fff; box-shadow:0 4px 0 rgba(39,92,49,.16); }
+.kh-billing-selector button strong,.kh-billing-selector button small { display:block; }
+.kh-billing-selector button small { margin-top:2px; color:#d5f1d6; font-size:9px; }
+.kh-billing-selector > p { margin-top:9px; color:#6b7e6d; font-size:10px; }
+.kh-billing-selector > p strong { color:#285c34; }
+.kh-minecraft-product-mark { position:relative; z-index:2; display:flex; align-items:center; gap:9px; margin-bottom:7px; }
+.kh-minecraft-pixel-face { display:grid; grid-template-columns:repeat(4,5px); grid-template-rows:repeat(4,5px); width:29px; height:29px; padding:4px; border-radius:6px; background:#65a856; box-shadow:inset 0 -4px 0 rgba(30,89,37,.24), 3px 3px 0 rgba(40,92,52,.12); }
+.kh-minecraft-pixel-face span { width:5px; height:5px; background:rgba(255,255,255,.12); }
+.kh-minecraft-pixel-face span:nth-child(2),.kh-minecraft-pixel-face span:nth-child(4) { background:#183b21; }
+.kh-minecraft-product-wordmark { color:#397344; font-family:var(--app-font-mono); font-size:10px; font-weight:800; letter-spacing:.12em; }
 .kh-product-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .kh-product .kh-status { padding:6px 8px; border-radius:99px; background:#e2f4ed; color:#3f8a6e; font-family:var(--app-font-mono); font-size:9px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
 .kh-product-tag { align-self:flex-start; padding:7px 10px; border-radius:99px; background:#eee8ff; color:#6444b8; font-family:var(--app-font-mono); font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
@@ -469,7 +505,7 @@ body { background: #f8f6ff; color: var(--kh-ink); }
 .kh-ptero-metrics span,.kh-ptero-metrics small { display:block; color:#afa5ca; font-family:var(--app-font-mono); font-size:9px; letter-spacing:.1em; text-transform:uppercase; }
 .kh-ptero-metrics strong { display:block; margin-top:14px; color:#fff; font-family:var(--app-font-serif); font-size:21px; letter-spacing:-.04em; }
 .kh-ptero-metrics small { margin-top:5px; color:#c4bbd8; font-family:var(--app-font-sans); font-size:10px; letter-spacing:0; text-transform:none; }
-.kh-category-panel { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:48px; }
+.kh-category-panel { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:48px; }
 .kh-category-card { position:relative; display:flex; min-height:132px; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:20px; overflow:hidden; padding:19px; border:1px solid var(--kh-line); border-radius:20px; background:#fff; color:var(--kh-ink); text-align:left; cursor:pointer; transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease; }
 .kh-category-card:before { content:""; position:absolute; right:-28px; top:-30px; width:94px; height:94px; border-radius:50%; background:var(--kh-pale); transition:transform .35s ease, background .35s ease; }
 .kh-category-card:hover { transform:translateY(-5px); border-color:#c9b9f5; box-shadow:0 14px 30px rgba(49,33,91,.1); }
@@ -477,6 +513,51 @@ body { background: #f8f6ff; color: var(--kh-ink); }
 .kh-category-card.active { border-color:var(--kh-purple); background:var(--kh-ink); color:#fff; box-shadow:0 12px 0 rgba(113,80,216,.16); }
 .kh-category-card.active:before { background:#352b52; }
 .kh-category-card.ptero.active { background:linear-gradient(135deg,#24183f,#5941ae); }
+.kh-category-card.minecraft.active { border-color:#397344; background:linear-gradient(135deg,#234c2b,#4d8b50); }
+.kh-category-card.minecraft.active .kh-category-index { color:#d8f1c8; }
+.kh-category-card.dedicated.active { border-color:#486da5; background:linear-gradient(135deg,#243b60,#587aa9); }
+.kh-category-card.dedicated.active .kh-category-index { color:#dceaff; }
+.kh-minecraft-showcase { position:relative; display:grid; grid-template-columns:minmax(290px,.8fr) minmax(0,1.2fr); gap:30px; overflow:hidden; margin:-16px 0 42px; padding:28px; border:1px solid #b8d8c0; border-radius:24px; background:linear-gradient(120deg,#dff2dc 0%,#effbea 52%,#d2e9e0 100%); box-shadow:0 18px 38px rgba(56,108,66,.12); animation:card-rise .6s cubic-bezier(.22,1,.36,1) both; }
+.kh-minecraft-showcase:after { position:absolute; right:-55px; top:-80px; width:250px; height:250px; border:1px solid rgba(62,125,70,.18); content:""; transform:rotate(45deg); }
+.kh-minecraft-art { position:relative; min-height:220px; overflow:hidden; border:1px solid rgba(55,115,65,.18); border-radius:17px; background:linear-gradient(#95d6eb 0 55%,#8fca69 55% 100%); }
+.kh-minecraft-sun { position:absolute; right:33px; top:26px; width:48px; height:48px; background:#ffe9a1; box-shadow:0 0 0 10px rgba(255,233,161,.18); }
+.kh-minecraft-mountain { position:absolute; bottom:49px; width:0; height:0; border-right:70px solid transparent; border-bottom:115px solid #6fac69; border-left:70px solid transparent; }
+.kh-minecraft-mountain:after { position:absolute; left:-30px; top:26px; width:60px; height:8px; background:#e8f4da; content:""; transform:rotate(-45deg); }
+.mountain-one { left:35px; }
+.mountain-two { right:35px; bottom:53px; transform:scale(.72); filter:hue-rotate(14deg); }
+.kh-minecraft-tree { position:absolute; bottom:35px; width:14px; height:76px; background:#745239; }
+.kh-minecraft-tree:before { position:absolute; left:-24px; top:-39px; width:62px; height:55px; background:#397344; box-shadow:-13px 13px 0 #397344, 17px 15px 0 #4d8b50; content:""; }
+.tree-one { left:32px; transform:scale(.72); }
+.tree-two { right:27px; transform:scale(.56); }
+.kh-minecraft-cube { position:absolute; right:50%; bottom:18px; width:78px; height:58px; background:#8d5f3d; box-shadow:inset 0 14px 0 #a9794e, 7px 7px 0 rgba(33,87,40,.18); transform:translateX(50%); }
+.kh-minecraft-cube span { position:absolute; width:8px; height:8px; background:#65442f; }
+.kh-minecraft-cube span:nth-child(1) { left:15px; top:21px; }.kh-minecraft-cube span:nth-child(2) { right:18px; top:11px; }.kh-minecraft-cube span:nth-child(3) { left:34px; bottom:9px; }.kh-minecraft-cube span:nth-child(4) { right:7px; bottom:19px; }
+.kh-minecraft-copy { position:relative; z-index:1; align-self:center; }
+.kh-minecraft-kicker { display:flex; align-items:center; gap:8px; color:#397344; font-family:var(--app-font-mono); font-size:10px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+.kh-minecraft-copy h2 { max-width:590px; margin-top:17px; color:#244d2c; font-family:var(--app-font-serif); font-size:clamp(2.2rem,4vw,4.3rem); line-height:.92; letter-spacing:-.075em; }
+.kh-minecraft-copy > p { max-width:600px; margin-top:16px; color:#5d7963; font-size:13px; line-height:1.6; }
+.kh-minecraft-platform { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+.kh-minecraft-platform span { display:inline-flex; align-items:center; gap:6px; padding:8px 10px; border:1px solid rgba(57,115,68,.18); border-radius:999px; background:rgba(255,255,255,.48); color:#416749; font-size:10px; font-weight:800; }
+.kh-minecraft-platform svg { color:#397344; }
+.kh-minecraft-grid .kh-product { min-height:560px; }
+.kh-dedicated-showcase { position:relative; display:grid; grid-template-columns:minmax(290px,.8fr) minmax(0,1.2fr); gap:30px; overflow:hidden; margin:-16px 0 42px; padding:28px; border:1px solid #b8c8e2; border-radius:24px; background:linear-gradient(120deg,#e2ebf9 0%,#f4f8ff 52%,#dce7f5 100%); box-shadow:0 18px 38px rgba(51,79,123,.13); animation:card-rise .6s cubic-bezier(.22,1,.36,1) both; }
+.kh-dedicated-showcase:after { position:absolute; right:-55px; top:-80px; width:250px; height:250px; border:1px solid rgba(63,95,150,.17); content:""; transform:rotate(45deg); }
+.kh-dedicated-server-art { position:relative; min-height:220px; overflow:hidden; border:1px solid rgba(69,101,157,.2); border-radius:17px; background:linear-gradient(145deg,#172642,#2d4a77 58%,#516f9f); box-shadow:inset 0 0 50px rgba(0,0,0,.2); }
+.kh-dedicated-server-art:before,.kh-dedicated-server-art:after { position:absolute; width:130px; height:1px; background:rgba(199,219,249,.28); content:""; transform:rotate(-28deg); }
+.kh-dedicated-server-art:before { left:-20px; top:42px; }.kh-dedicated-server-art:after { right:-20px; bottom:44px; }
+.kh-server-rack { position:absolute; left:50%; top:50%; z-index:2; display:grid; gap:7px; width:190px; padding:15px 13px; border:1px solid #85a5d2; border-radius:8px; background:linear-gradient(160deg,#243b60,#101d34); box-shadow:0 22px 30px rgba(4,12,26,.34), 0 0 0 8px rgba(127,164,215,.08); transform:translate(-50%,-50%) skewY(-4deg); }
+.kh-server-rack span { position:relative; display:block; height:22px; border:1px solid #4f6f9e; border-radius:4px; background:#1d3151; box-shadow:inset 0 0 12px rgba(100,155,221,.13); }
+.kh-server-rack span:before { position:absolute; left:10px; top:7px; width:45px; height:5px; border-radius:3px; background:#6f98ce; box-shadow:55px 0 0 #2a4873; content:""; }
+.kh-server-rack span:after { position:absolute; right:8px; top:7px; width:5px; height:5px; border-radius:50%; background:#8bd9c0; box-shadow:0 0 0 3px rgba(139,217,192,.12); content:""; }
+.kh-server-glow { position:absolute; left:50%; bottom:-80px; width:230px; height:150px; border-radius:50%; background:rgba(107,164,239,.35); filter:blur(25px); transform:translateX(-50%); }
+.kh-dedicated-copy { position:relative; z-index:1; align-self:center; }
+.kh-dedicated-kicker { display:flex; align-items:center; gap:8px; color:#486da5; font-family:var(--app-font-mono); font-size:10px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+.kh-dedicated-copy h2 { max-width:590px; margin-top:17px; color:#253d66; font-family:var(--app-font-serif); font-size:clamp(2.2rem,4vw,4.3rem); line-height:.92; letter-spacing:-.075em; }
+.kh-dedicated-copy > p { max-width:600px; margin-top:16px; color:#5d6f89; font-size:13px; line-height:1.6; }
+.kh-dedicated-platform { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+.kh-dedicated-platform span { display:inline-flex; align-items:center; gap:6px; padding:8px 10px; border:1px solid rgba(72,109,165,.2); border-radius:999px; background:rgba(255,255,255,.55); color:#506888; font-size:10px; font-weight:800; }
+.kh-dedicated-platform svg { color:#486da5; }
+.kh-dedicated-grid .kh-product { min-height:670px; }
 .kh-category-index { position:relative; z-index:1; color:var(--kh-purple); font-family:var(--app-font-mono); font-size:11px; font-weight:800; }
 .kh-category-card.active .kh-category-index { color:var(--kh-yellow); }
 .kh-category-copy { position:relative; z-index:1; display:block; }
@@ -635,11 +716,20 @@ body { background: #f8f6ff; color: var(--kh-ink); }
   .kh-hosting-hero-inner { display:block; padding:55px 20px; }
   .kh-hosting-stat { margin-top:28px; }
   .kh-hosting-page { padding:25px 20px 60px; }
-  .kh-ptero-banner { display:block; margin:-4px 0 32px; padding:21px; }
+  .kh-ptero-banner,.kh-minecraft-showcase,.kh-dedicated-showcase { display:block; margin:-4px 0 32px; padding:21px; }
   .kh-ptero-banner h2 { font-size:2.25rem; }
   .kh-ptero-metrics { margin-top:25px; }
   .kh-ptero-metrics > div { min-height:100px; padding:12px; }
   .kh-ptero-metrics strong { font-size:17px; }
+  .kh-minecraft-art { min-height:190px; }
+  .kh-minecraft-copy { margin-top:24px; }
+  .kh-minecraft-copy h2 { font-size:2.35rem; }
+  .kh-minecraft-platform { display:grid; }
+  .kh-dedicated-server-art { min-height:190px; }
+  .kh-dedicated-copy { margin-top:24px; }
+  .kh-dedicated-copy h2 { font-size:2.35rem; }
+  .kh-dedicated-platform { display:grid; }
+  .kh-distributions > div { display:grid; grid-template-columns:1fr 1fr; }
   .kh-payment-methods { align-items:flex-start; flex-direction:column; gap:11px; }
   .kh-payment-methods-compact { align-items:stretch; flex-direction:row; gap:10px; }
   .kh-payment-methods-compact .kh-payment-logos { margin-top:0; }
@@ -710,8 +800,8 @@ body { background: #f8f6ff; color: var(--kh-ink); }
 }
 .animate-drawer-in { animation:animate-drawer-in .42s cubic-bezier(.22,1,.36,1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .kh-product, .kh-product-ptero:after, .kh-ptero-banner, .kh-ptero-live span, .kh-cart-item, .kh-cart-summary, .animate-rise, .animate-drawer-in, .animate-pulse-soft { animation:none; }
-  .kh-product, .kh-category-card, .kh-ptero-metrics > div, .kh-button { transition:none; }
+  .kh-product, .kh-product-ptero:after, .kh-ptero-banner, .kh-minecraft-showcase, .kh-dedicated-showcase, .kh-ptero-live span, .kh-cart-item, .kh-cart-summary, .animate-rise, .animate-drawer-in, .animate-pulse-soft { animation:none; }
+  .kh-product, .kh-category-card, .kh-ptero-metrics > div, .kh-billing-selector button, .kh-button { transition:none; }
 }
 
 /**

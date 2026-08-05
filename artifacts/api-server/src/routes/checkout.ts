@@ -55,19 +55,36 @@ router.post("/checkout", requireAuth, async (req, res): Promise<void> => {
       if (!product) {
         throw new Error("Offre d’hébergement introuvable.");
       }
+      const requestedMonths = item.months ?? 1;
+      const billingOption = product.billingOptions?.find((option) => option.months === requestedMonths);
+      const supportsBillingOptions = Boolean(product.billingOptions?.length);
+      if (item.months !== undefined && supportsBillingOptions && !billingOption) {
+        throw new Error("Période de facturation invalide pour cette offre.");
+      }
+      if (item.months !== undefined && !supportsBillingOptions && requestedMonths !== 1) {
+        throw new Error("Cette offre est uniquement disponible au mois.");
+      }
+      const months = billingOption?.months ?? 1;
+      const discount = billingOption?.discount ?? 0;
       return {
         kind: item.kind,
         productId: product.id,
         name: product.name,
         price: product.price,
         quantity: 1,
+        months,
+        discount,
+        setupFee: product.setupFee ?? 0,
       };
     });
   } catch (error) {
     res.status(400).json({ error: error instanceof Error ? error.message : "Article de commande invalide." });
     return;
   }
-  const total = Number(items.reduce((sum, item) => sum + item.price * item.quantity * (item.years ?? 1), 0).toFixed(2));
+  const total = Number(items.reduce((sum, item) => {
+    const periodMultiplier = item.kind === "hosting" ? (item.months ?? 1) : (item.years ?? 1);
+    return sum + item.price * item.quantity * periodMultiplier * (1 - (item.discount ?? 0)) + (item.setupFee ?? 0);
+  }, 0).toFixed(2));
   if (!Number.isFinite(total) || total < 0) {
     res.status(400).json({ error: "Montant de commande invalide." });
     return;
@@ -160,6 +177,9 @@ type CheckoutItem = {
   price: number;
   quantity: number;
   years?: number;
+  months?: number;
+  discount?: number;
+  setupFee?: number;
 };
 
 async function activateHostingItems(items: CheckoutItem[], userId: string) {

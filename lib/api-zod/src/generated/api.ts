@@ -151,6 +151,8 @@ export const createCheckoutBodyItemsItemQuantityMax = 10;
 
 export const createCheckoutBodyItemsItemYearsMax = 10;
 
+export const createCheckoutBodyItemsItemMonthsMax = 12;
+
 
 
 
@@ -161,7 +163,8 @@ export const CreateCheckoutBody = zod.object({
   "name": zod.string(),
   "price": zod.number().min(createCheckoutBodyItemsItemPriceMin),
   "quantity": zod.int().min(1).max(createCheckoutBodyItemsItemQuantityMax),
-  "years": zod.int().min(1).max(createCheckoutBodyItemsItemYearsMax).optional()
+  "years": zod.int().min(1).max(createCheckoutBodyItemsItemYearsMax).optional(),
+  "months": zod.int().min(1).max(createCheckoutBodyItemsItemMonthsMax).optional()
 })).min(1)
 })
 
@@ -190,16 +193,31 @@ export const GetCheckoutStatusResponse = zod.object({
  */
 export const listHostingProductsResponsePriceMin = 0;
 
+export const listHostingProductsResponseSetupFeeMin = 0;
+
+export const listHostingProductsResponseBillingOptionsItemMonthsMax = 12;
+
+export const listHostingProductsResponseBillingOptionsItemDiscountMin = 0;
+export const listHostingProductsResponseBillingOptionsItemDiscountMax = 1;
+
 
 
 export const ListHostingProductsResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "category": zod.enum(['VPS', 'Python', 'Pterodactyl']),
+  "category": zod.enum(['VPS', 'Python', 'Pterodactyl', 'Minecraft', 'Dedicated']),
   "price": zod.number().min(listHostingProductsResponsePriceMin),
   "currency": zod.string(),
   "billing": zod.string(),
+  "description": zod.string().optional(),
+  "setupFee": zod.number().min(listHostingProductsResponseSetupFeeMin).optional(),
   "specs": zod.array(zod.string()),
+  "distributions": zod.array(zod.string()).optional(),
+  "billingOptions": zod.array(zod.object({
+  "months": zod.int().min(1).max(listHostingProductsResponseBillingOptionsItemMonthsMax),
+  "label": zod.string(),
+  "discount": zod.number().min(listHostingProductsResponseBillingOptionsItemDiscountMin).max(listHostingProductsResponseBillingOptionsItemDiscountMax)
+})).optional(),
   "available": zod.boolean()
 })
 export const ListHostingProductsResponse = zod.array(ListHostingProductsResponseItem)
@@ -347,6 +365,8 @@ export const listInvoicesResponseItemsItemQuantityMax = 10;
 
 export const listInvoicesResponseItemsItemYearsMax = 10;
 
+export const listInvoicesResponseItemsItemMonthsMax = 12;
+
 
 
 export const ListInvoicesResponseItem = zod.object({
@@ -364,7 +384,8 @@ export const ListInvoicesResponseItem = zod.object({
   "name": zod.string(),
   "price": zod.number().min(listInvoicesResponseItemsItemPriceMin),
   "quantity": zod.int().min(1).max(listInvoicesResponseItemsItemQuantityMax),
-  "years": zod.int().min(1).max(listInvoicesResponseItemsItemYearsMax).optional()
+  "years": zod.int().min(1).max(listInvoicesResponseItemsItemYearsMax).optional(),
+  "months": zod.int().min(1).max(listInvoicesResponseItemsItemMonthsMax).optional()
 }))
 })
 export const ListInvoicesResponse = zod.array(ListInvoicesResponseItem)

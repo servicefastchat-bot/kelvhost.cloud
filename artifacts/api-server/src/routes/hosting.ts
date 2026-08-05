@@ -9,11 +9,15 @@ const router: IRouter = Router();
 type HostingProductDefinition = {
   id: string;
   name: string;
-  category: "VPS" | "Python" | "Pterodactyl";
+  category: "VPS" | "Python" | "Pterodactyl" | "Minecraft" | "Dedicated";
   price: number;
   currency: string;
   billing: string;
+  description?: string;
+  setupFee?: number;
   specs: string[];
+  distributions?: string[];
+  billingOptions?: Array<{ months: number; label: string; discount: number }>;
 };
 
 export const hostingProducts: HostingProductDefinition[] = [
@@ -150,6 +154,116 @@ export const hostingProducts: HostingProductDefinition[] = [
       "Base de données MySQL",
       "7j/7 Support",
       "Protection Anti-DDoS",
+    ],
+  },
+  {
+    id: "minecraft-java-construction",
+    name: "Minecraft: Java Edition — Construction",
+    category: "Minecraft",
+    price: 0.99,
+    currency: "EUR",
+    billing: "par mois",
+    description:
+      "Minecraft: Java Edition est un jeu de construction et d'aventure où vous pouvez créer et explorer des mondes générés aléatoirement. Jouez en solo ou avec des amis dans un monde infini rempli de possibilités.",
+    specs: [
+      "CPU : Intel Xeon E5-2680 v4",
+      "Mémoire RAM : DDR4 2400 Mhz",
+      "2 vCore",
+      "2 Go de RAM",
+      "40 Go SSD",
+      "Bande passante : 1 Gbps",
+      "Slots : Illimité",
+      "Bases de données : 1",
+      "Protection DDoS Game",
+      "Sauvegardes : 1",
+      "Datacenter : France",
+    ],
+    billingOptions: [
+      { months: 1, label: "Mois", discount: 0 },
+      { months: 3, label: "3 mois", discount: 0.05 },
+      { months: 6, label: "6 mois", discount: 0.1 },
+      { months: 12, label: "1 an", discount: 0.2 },
+    ],
+  },
+  {
+    id: "minecraft-java-vendeur",
+    name: "Minecraft: Java Edition — Vendeur",
+    category: "Minecraft",
+    price: 2.49,
+    currency: "EUR",
+    billing: "par mois",
+    description:
+      "Minecraft: Java Edition est un jeu de construction et d'aventure où vous pouvez créer et explorer des mondes générés aléatoirement. Jouez en solo ou avec des amis dans un monde infini rempli de possibilités.",
+    specs: [
+      "CPU : Intel Xeon E5-2680 v4",
+      "Mémoire RAM : DDR4 2400 Mhz",
+      "3 vCore",
+      "4 Go de RAM",
+      "50 Go SSD",
+      "Bande passante : 1 Gbps",
+      "Slots : Illimité",
+      "Bases de données : 2",
+      "Protection DDoS Game",
+      "Sauvegardes : 1",
+      "Datacenter : France",
+    ],
+    billingOptions: [
+      { months: 1, label: "Mois", discount: 0 },
+      { months: 3, label: "3 mois", discount: 0.05 },
+      { months: 6, label: "6 mois", discount: 0.1 },
+      { months: 12, label: "1 an", discount: 0.2 },
+    ],
+  },
+  {
+    id: "dedicated-r620-128",
+    name: "R620-128",
+    category: "Dedicated",
+    price: 39.99,
+    currency: "EUR",
+    billing: "par mois",
+    description:
+      "Les serveurs dédiés sont des machines physiques qui vous offrent un contrôle total sur votre environnement. Installez le système d'exploitation de votre choix et configurez votre serveur selon vos besoins.",
+    setupFee: 9.99,
+    specs: [
+      "CPU : Xeon E5-2660-V2 · 40 vCore",
+      "Mémoire RAM : 128 GB DDR3",
+      "Stockage : 2000 GB SSD MX500",
+      "Bande passante : 1 Gbps",
+      "Protection DDoS : Game",
+      "Localisation du datacenter : France",
+    ],
+    distributions: ["Pterodactyl", "Proxmox", "Virtualizor", "VmWare", "Windows Server"],
+    billingOptions: [
+      { months: 1, label: "Mois", discount: 0 },
+      { months: 3, label: "3 mois", discount: 0.05 },
+      { months: 6, label: "6 mois", discount: 0.1 },
+      { months: 12, label: "1 an", discount: 0.2 },
+    ],
+  },
+  {
+    id: "dedicated-r630-256",
+    name: "R630-256",
+    category: "Dedicated",
+    price: 49.99,
+    currency: "EUR",
+    billing: "par mois",
+    description:
+      "Les serveurs dédiés sont des machines physiques qui vous offrent un contrôle total sur votre environnement. Installez le système d'exploitation de votre choix et configurez votre serveur selon vos besoins.",
+    setupFee: 9.99,
+    specs: [
+      "CPU : Xeon E5-2680-V4 · 56 vCore",
+      "Mémoire RAM : 128 GB DDR4",
+      "Stockage : 1600 GB SSD INTEL DC",
+      "Bande passante : 1 Gbps",
+      "Protection DDoS : Game",
+      "Localisation du datacenter : France",
+    ],
+    distributions: ["Pterodactyl", "Proxmox", "Virtualizor", "VmWare", "Windows Server"],
+    billingOptions: [
+      { months: 1, label: "Mois", discount: 0 },
+      { months: 3, label: "3 mois", discount: 0.05 },
+      { months: 6, label: "6 mois", discount: 0.1 },
+      { months: 12, label: "1 an", discount: 0.2 },
     ],
   },
 ];

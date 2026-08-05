@@ -85,6 +85,11 @@ export interface CheckoutItem {
      * @maximum 10
      */
   years?: number;
+  /**
+     * @minimum 1
+     * @maximum 12
+     */
+  months?: number;
 }
 
 export interface CheckoutInput {
@@ -110,7 +115,23 @@ export const HostingProductCategory = {
   VPS: 'VPS',
   Python: 'Python',
   Pterodactyl: 'Pterodactyl',
+  Minecraft: 'Minecraft',
+  Dedicated: 'Dedicated',
 } as const;
+
+export type HostingProductBillingOptionsItem = {
+  /**
+     * @minimum 1
+     * @maximum 12
+     */
+  months: number;
+  label: string;
+  /**
+     * @minimum 0
+     * @maximum 1
+     */
+  discount: number;
+};
 
 export interface HostingProduct {
   id: string;
@@ -120,7 +141,12 @@ export interface HostingProduct {
   price: number;
   currency: string;
   billing: string;
+  description?: string;
+  /** @minimum 0 */
+  setupFee?: number;
   specs: string[];
+  distributions?: string[];
+  billingOptions?: HostingProductBillingOptionsItem[];
   available: boolean;
 }
 

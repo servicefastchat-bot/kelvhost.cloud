@@ -23,4 +23,9 @@ export interface CheckoutItem {
      * @maximum 10
      */
   years?: number;
+  /**
+     * @minimum 1
+     * @maximum 12
+     */
+  months?: number;
 }

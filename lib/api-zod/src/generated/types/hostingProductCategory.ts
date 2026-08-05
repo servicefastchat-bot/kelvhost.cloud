@@ -13,4 +13,6 @@ export const HostingProductCategory = {
   VPS: 'VPS',
   Python: 'Python',
   Pterodactyl: 'Pterodactyl',
+  Minecraft: 'Minecraft',
+  Dedicated: 'Dedicated',
 } as const;

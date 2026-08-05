@@ -35,6 +35,7 @@ export * from './dnsRecordInputType';
 export * from './domainSearchResult';
 export * from './healthStatus';
 export * from './hostingProduct';
+export * from './hostingProductBillingOptionsItem';
 export * from './hostingProductCategory';
 export * from './hostingService';
 export * from './invoice';
