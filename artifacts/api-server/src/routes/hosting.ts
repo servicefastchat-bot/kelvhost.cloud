@@ -178,12 +178,6 @@ export const hostingProducts: HostingProductDefinition[] = [
       "Sauvegardes : 1",
       "Datacenter : France",
     ],
-    billingOptions: [
-      { months: 1, label: "Mois", discount: 0 },
-      { months: 3, label: "3 mois", discount: 0.05 },
-      { months: 6, label: "6 mois", discount: 0.1 },
-      { months: 12, label: "1 an", discount: 0.2 },
-    ],
   },
   {
     id: "minecraft-java-vendeur",
@@ -207,12 +201,6 @@ export const hostingProducts: HostingProductDefinition[] = [
       "Sauvegardes : 1",
       "Datacenter : France",
     ],
-    billingOptions: [
-      { months: 1, label: "Mois", discount: 0 },
-      { months: 3, label: "3 mois", discount: 0.05 },
-      { months: 6, label: "6 mois", discount: 0.1 },
-      { months: 12, label: "1 an", discount: 0.2 },
-    ],
   },
   {
     id: "dedicated-r620-128",
@@ -233,12 +221,6 @@ export const hostingProducts: HostingProductDefinition[] = [
       "Localisation du datacenter : France",
     ],
     distributions: ["Pterodactyl", "Proxmox", "Virtualizor", "VmWare", "Windows Server"],
-    billingOptions: [
-      { months: 1, label: "Mois", discount: 0 },
-      { months: 3, label: "3 mois", discount: 0.05 },
-      { months: 6, label: "6 mois", discount: 0.1 },
-      { months: 12, label: "1 an", discount: 0.2 },
-    ],
   },
   {
     id: "dedicated-r630-256",
@@ -259,12 +241,6 @@ export const hostingProducts: HostingProductDefinition[] = [
       "Localisation du datacenter : France",
     ],
     distributions: ["Pterodactyl", "Proxmox", "Virtualizor", "VmWare", "Windows Server"],
-    billingOptions: [
-      { months: 1, label: "Mois", discount: 0 },
-      { months: 3, label: "3 mois", discount: 0.05 },
-      { months: 6, label: "6 mois", discount: 0.1 },
-      { months: 12, label: "1 an", discount: 0.2 },
-    ],
   },
 ];
 
