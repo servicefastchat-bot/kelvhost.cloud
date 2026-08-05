@@ -195,7 +195,7 @@ export const listHostingProductsResponsePriceMin = 0;
 export const ListHostingProductsResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "category": zod.enum(['VPS', 'Python']),
+  "category": zod.enum(['VPS', 'Python', 'Pterodactyl']),
   "price": zod.number().min(listHostingProductsResponsePriceMin),
   "currency": zod.string(),
   "billing": zod.string(),

@@ -12,4 +12,5 @@ export type HostingProductCategory = typeof HostingProductCategory[keyof typeof 
 export const HostingProductCategory = {
   VPS: 'VPS',
   Python: 'Python',
+  Pterodactyl: 'Pterodactyl',
 } as const;

@@ -518,7 +518,7 @@ components:
         name: { type: string }
         category:
           type: string
-          enum: [VPS, Python]
+          enum: [VPS, Python, Pterodactyl]
         price: { type: number, minimum: 0 }
         currency: { type: string }
         billing: { type: string }

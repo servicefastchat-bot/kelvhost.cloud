@@ -9,7 +9,7 @@ const router: IRouter = Router();
 type HostingProductDefinition = {
   id: string;
   name: string;
-  category: "VPS" | "Python";
+  category: "VPS" | "Python" | "Pterodactyl";
   price: number;
   currency: string;
   billing: string;
@@ -88,6 +88,69 @@ export const hostingProducts: HostingProductDefinition[] = [
     currency: "EUR",
     billing: "gratuit",
     specs: ["Python serveur", "700 Mo de RAM", "5 Go de stockage", "Idéal pour bot Discord ou Telegram"],
+  },
+  {
+    id: "rvd-ptero-1",
+    name: "RVD-PTERO-1",
+    category: "Pterodactyl",
+    price: 9.99,
+    currency: "EUR",
+    billing: "par mois",
+    specs: [
+      "4 vCPU",
+      "8 Go RAM",
+      "100 Go SSD Entreprise",
+      "1x IPv4",
+      "+50 Eggs de serveur",
+      "Panel installé",
+      "Wings installé",
+      "Protection DDoS Stormwall",
+      "Base de données MySQL",
+      "7j/7 Support",
+      "Protection Anti-DDoS",
+    ],
+  },
+  {
+    id: "rvd-ptero-2",
+    name: "RVD-PTERO-2",
+    category: "Pterodactyl",
+    price: 15.95,
+    currency: "EUR",
+    billing: "par mois",
+    specs: [
+      "8 vCPU",
+      "16 Go RAM",
+      "120 Go SSD Entreprise",
+      "1x IPv4",
+      "+50 Eggs de serveur",
+      "Panel installé",
+      "Wings installé",
+      "Protection DDoS Stormwall",
+      "Base de données MySQL",
+      "7j/7 Support",
+      "Protection Anti-DDoS",
+    ],
+  },
+  {
+    id: "rvd-ptero-3",
+    name: "RVD-PTERO-3",
+    category: "Pterodactyl",
+    price: 23.99,
+    currency: "EUR",
+    billing: "par mois",
+    specs: [
+      "12 vCPU",
+      "32 Go RAM",
+      "250 Go SSD Entreprise",
+      "1x IPv4",
+      "+50 Eggs de serveur",
+      "Panel installé",
+      "Wings installé",
+      "Protection DDoS Stormwall",
+      "Base de données MySQL",
+      "7j/7 Support",
+      "Protection Anti-DDoS",
+    ],
   },
 ];
 
