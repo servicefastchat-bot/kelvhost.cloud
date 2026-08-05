@@ -32,7 +32,7 @@ Plateforme française pour rechercher et acheter des domaines, activer des servi
 ## Architecture decisions
 
 - Whop reste la source de vérité : aucune activation métier depuis le seul retour navigateur.
-- L’adresse admin `kyliansantos1318@gmail.com` est configurée par `ADMIN_EMAIL` et vérifiée côté serveur avec Clerk.
+- L’adresse admin est configurée par `ADMIN_EMAIL` et vérifiée côté serveur avec Clerk.
 - `VITE_API_URL` permet de séparer le frontend et l’API ; sans cette variable, les appels utilisent `/api`.
 - Le contrat OpenAPI est la frontière de compatibilité pour une future API Laravel.
 
@@ -42,7 +42,7 @@ Recherche et achat de domaines, panier mixte domaine/hébergement, checkout Whop
 
 ## User preferences
 
-L’administrateur actuel est `kyliansantos1318@gmail.com`. Son mot de passe est géré uniquement dans Clerk.
+L’administrateur est configuré via `ADMIN_EMAIL`. Son mot de passe est géré uniquement dans Clerk.
 
 ## Gotchas
 

@@ -79,7 +79,7 @@ Un retour navigateur réussi ne constitue pas une preuve de paiement.
 
 ## Autorisation admin
 
-Le compte administrateur actuel est `kyliansantos1318@gmail.com`. Laravel doit appliquer la même règle côté serveur, idéalement avec un middleware `EnsureAdmin`, et comparer l’adresse principale de l’identité Clerk vérifiée avec `ADMIN_EMAIL`.
+Le compte administrateur est configuré par `ADMIN_EMAIL`. Laravel doit appliquer la même règle côté serveur, idéalement avec un middleware `EnsureAdmin`, et comparer l’adresse principale de l’identité Clerk vérifiée avec cette variable.
 
 Le mot de passe doit rester exclusivement dans Clerk. Il ne doit pas être migré dans Laravel ou PostgreSQL.
 
