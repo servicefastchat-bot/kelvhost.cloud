@@ -10,4 +10,5 @@
 - [Retour des actions admin](admin-action-feedback.md) — Toute mutation admin doit afficher son succès ou son erreur après traitement.
 - [Portail client Kelvhost](kelvhost-client-portal.md) — L’espace client est organisé en routes dédiées pour éviter une page unique trop longue et préserver les flux réels.
 - [E-mails Kelvhost](kelvhost-email-auth.md) — Clerk gère les e-mails d’authentification ; les e-mails métier restent conditionnés à un fournisseur transactionnel connecté.
+- [Logos de paiement Whop](whop-payment-logos.md) — Les logos rassurent, mais Whop reste l’autorité pour les méthodes finales disponibles au checkout.
 - [Proxy Vercel Laravel](vercel-laravel-proxy.md) — Avec Vercel + API Laravel, les routes métier passent par API_ORIGIN et /api/__clerk reste un proxy Clerk Vercel first-party.
